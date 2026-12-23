@@ -84,7 +84,7 @@ article {
 }
 canvas {
   image-rendering: pixelated;
-  aspect-ratio: 6/5;
+  aspect-ratio: 8/7;
   width: 100%;
   display: block;
 }
