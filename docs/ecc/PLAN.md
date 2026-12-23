@@ -19,3 +19,6 @@ Test all directions, animation frames, sprite dimensions and new audio cues. Che
 
 ## Opening level revision
 Test a deeper hidden gate, more visible enemies, mid-step reversal and bomb positioning. Check both builds with a full opening run and verify published files. Keep new sprites, level and music independent.
+
+## Corridor movement
+Test mid-lane stops, assisted turns, pod dispersal, starter range and flame duration. Verify the new hat, stride and blast frames in Chromium. Run through the first garden, remote detonation, bonus and reset with held keys on Phoenix and Pages.

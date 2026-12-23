@@ -5,15 +5,15 @@ export const W = 29,
 export const tile = (x, y) => y * W + x;
 export const directions = [1, -1, W, -W];
 const entry = [
-  "...#..#.#...#",
-  "....#........",
-  "...#..#.#...#",
+  "...#....#....",
+  "......#......",
+  "...#.......#.",
   "..........#..",
-  "#........#.#.",
-  "#.#.....#....",
-  "#...#.......#",
-  "#...........#",
-  "#....#.##..#.",
+  "#........#...",
+  "..#.....#....",
+  "......#.....#",
+  "..........#..",
+  "..#..#..#....",
 ];
 const exits = [
   [25, 5],
@@ -117,7 +117,7 @@ export function game(level = 1, bonus = false) {
     dir: 0,
     time: bonus ? 1000 : 9000,
     lives: 3,
-    range: 2,
+    range: 1,
     capacity: 1,
     remote: false,
     speed: false,
@@ -169,7 +169,7 @@ function underfoot(g) {
 export function plant(g) {
   const pos = underfoot(g);
   if (g.status === "Play" && g.bombs.length < g.capacity && open(g, pos))
-    g.bombs.push({ pos, time: g.remote ? null : 135 });
+    g.bombs.push({ pos, time: g.remote ? null : 120 });
 }
 export function detonate(g) {
   if (g.status !== "Play" || !g.remote) return;
@@ -178,12 +178,12 @@ export function detonate(g) {
 }
 function blast(g, b) {
   g.bombs.splice(g.bombs.indexOf(b), 1);
-  g.fire.set(b.pos, 18);
+  g.fire.set(b.pos, 23);
   for (const d of directions)
     for (let i = 1; i <= g.range; i++) {
       const p = b.pos + d * i;
       if (g.walls.has(p)) break;
-      g.fire.set(p, 18);
+      g.fire.set(p, 23);
       if (g.blocks.delete(p)) {
         g.rubble.push({ pos: p, age: 0 });
         g.score += 10;
@@ -201,12 +201,12 @@ function chooseTurn(g, e) {
   const choices = directions.filter((d) =>
     open(g, e.pos + d, e.kind === "moth"),
   );
-  if (e.kind === "pod") {
-    return (
-      [e.dir, -e.dir].find(
-        (d) => choices.includes(d) && Math.abs(e.pos + d - e.home) <= W,
-      ) || 0
-    );
+  if (e.kind === "pod" && choices.length > 1) {
+    // Each pod has its own turn sequence, independent of other casualties.
+    const forward = choices.filter((d) => d !== -e.dir);
+    if (forward.length === 1) return forward[0];
+    e.seed = ((e.seed ?? e.home) * 48271) % 2147483647;
+    return forward[e.seed % forward.length];
   }
   if (!choices.length) return 0;
   const distance = (p) =>
@@ -294,6 +294,23 @@ function finish(g) {
     else transition(g);
   }
 }
+function walk(g, d) {
+  if (g.cool) {
+    // Coast into a nearby center on release. Short taps still travel a few pixels.
+    if (d === 0 && g.cool > 3 && g.cool <= g.stride - 3) return;
+    const origin = g.pos - g.dir;
+    if (
+      d &&
+      Math.abs(d) !== Math.abs(g.dir) &&
+      g.cool > g.stride / 2 &&
+      open(g, origin + d) &&
+      open(g, origin)
+    )
+      move(g, -g.dir);
+    if (g.cool) g.cool--;
+  }
+  if (g.pos !== g.exit || exitState(g) !== "open") move(g, d);
+}
 export function step(g, d) {
   if (g.status !== "Play") return;
   g.age++;
@@ -301,8 +318,9 @@ export function step(g, d) {
   g.rubble = g.rubble.filter((p) => ++p.age < 16);
   g.time--;
   g.grace = Math.max(0, g.grace - 1);
-  g.cool = Math.max(0, g.cool - 1);
-  if (g.pos !== g.exit || exitState(g) !== "open") move(g, d);
+  const previousCool = g.cool;
+  walk(g, d);
+  g.walking = previousCool !== g.cool;
   for (const [p, t] of g.fire)
     t === 1 ? g.fire.delete(p) : g.fire.set(p, t - 1);
   for (const b of [...g.bombs])
@@ -312,10 +330,10 @@ export function step(g, d) {
   for (const e of g.enemies) patrol(g, e);
   burn(g);
   if (hurt(g)) return transition(g, true);
-  const item = g.items.get(g.pos);
+  const item = g.items.get(underfoot(g));
   if (item) {
     g[item] = typeof g[item] === "boolean" ? true : Math.min(5, g[item] + 1);
-    g.items.delete(g.pos);
+    g.items.delete(underfoot(g));
     g.score += 50;
   }
   finish(g);

@@ -139,7 +139,7 @@ export function painter(canvas) {
   function sprite(key, x, y, s = 2) {
     pixels(sprites[key], x, y, s);
   }
-  function actor(kind, x, y, t, s = 2) {
+  function actor(kind, x, y, t, s = 2, dir = 0) {
     const beat = { pod: 155, runner: 85, moth: 95, hunter: 180, bug: 135 }[
       kind
     ];
@@ -148,7 +148,12 @@ export function painter(canvas) {
       kind === "pod" || kind === "moth"
         ? Math.round(2 - 2 * Math.cos(t / 110))
         : 2 * phase;
-    pixels(pest(kind, phase), x, y - bob, s);
+    const rows = pest(kind, phase, dir);
+    if (kind === "pod" && bob < 1) {
+      rows.splice(2, 1);
+      rows[1] = "..ggkkkkgg..";
+      pixels(rows, x, y + s, s);
+    } else pixels(rows, x, y - bob, s);
   }
   function word(text, y, s, color) {
     for (const [off, pad, tint] of [
@@ -334,31 +339,41 @@ export function painter(canvas) {
   function flame(g, p, n) {
     const x = (p % W) * 24,
       y = Math.floor(p / W) * 24;
-    const size = Math.min(10, n + 2, 21 - n);
-    for (const [r, color] of [
-      [size, coral],
-      [size - 2, gold],
-      [size - 4, cream],
+    // Paint in two-pixel strips. Stagger the edges of each tongue of fire.
+    const heat = Math.min(10, n + 1, 26 - n);
+    const flicker = Math.floor(n / 2);
+    for (const [layer, color] of [
+      [0, coral],
+      [2, gold],
+      [4, cream],
     ]) {
-      if (r < 1) continue;
-      rect(x + 12 - r, y + 12 - r, 2 * r, 2 * r, color);
-      for (const d of directions) {
-        if (!g.fire.has(p + d)) continue;
-        const h = d % W !== 0;
-        rect(
-          x + 12 + (h ? (d < 0 ? -12 : 0) : -r),
-          y + 12 + (h ? -r : d < 0 ? -12 : 0),
-          h ? 12 : 2 * r,
-          h ? 2 * r : 12,
-          color,
-        );
+      for (let i = -12; i < 12; i += 2) {
+        const jitter = (((i + 12) * 7 + flicker * 3 + p) % 5) - 2;
+        const radius = heat - layer + jitter;
+        const end = Math.abs(i + 1);
+        const round = Math.max(0, radius - Math.floor((end * end) / 15));
+        const arm = Math.max(0, radius - 2);
+        const width = g.fire.has(p + (i < 0 ? -W : W))
+          ? Math.max(round, arm)
+          : round;
+        const height = g.fire.has(p + (i < 0 ? -1 : 1))
+          ? Math.max(round, arm)
+          : round;
+        rect(x + 12 - width, y + 12 + i, 2 * width, 2, color);
+        rect(x + 12 + i, y + 12 - height, 2, 2 * height, color);
       }
     }
-    for (let i = 0; i < 4; i++)
-      rect(x + ((n * 3 + i * 13) % 23), y + ((n * 5 + i * 7) % 23), 2, 2, gold);
   }
   function particles(g) {
     for (const { pos, age } of g.rubble) {
+      for (let band = 0; band < 3; band++) {
+        const w = 24 - 2 * Math.max(0, age - band);
+        if (w <= 0) continue;
+        const bx = (pos % W) * 24 + (band % 2 ? 24 - w : 0),
+          by = Math.floor(pos / W) * 24 + band * 8;
+        rect(bx, by, w, 5, age % 4 < 2 ? coral : gold);
+        rect(bx, by, w, 2, cream);
+      }
       for (let i = 0; i < 6; i++) {
         const x = (pos % W) * 24 + 10 + (i % 2 ? 1 : -1) * (age + i);
         const y =
@@ -419,7 +434,9 @@ export function painter(canvas) {
         e.kind,
         (e.pos % W) * 24 + (e.dx || 0),
         Math.floor(e.pos / W) * 24 + (e.dy || 0),
-        t,
+        t + e.home * 13,
+        2,
+        e.next || e.dir,
       );
     for (const b of g.bombs) {
       const x = (b.pos % W) * 24,
@@ -427,8 +444,9 @@ export function painter(canvas) {
       const pulse =
         b.time !== null && Math.floor(b.time / (b.time < 36 ? 3 : 9)) % 2;
       if (pulse) {
-        rect(x + 2, y + 10, 20, 9, ink);
-        rect(x + 6, y + 6, 12, 16, ink);
+        rect(x, y + 9, 24, 10, ink);
+        rect(x + 3, y + 6, 18, 16, ink);
+        rect(x + 6, y + 4, 12, 20, ink);
       }
       sprite("bomb", x + 1, y + (pulse ? 1 : 2));
       if (b.time === null) rect(x + 9, y + 12, 6, 4, "#59efff");
@@ -443,13 +461,15 @@ export function painter(canvas) {
     for (const [p, n] of g.fire) flame(g, p, n);
     particles(g);
     const offset = (24 * g.cool) / g.stride;
-    const phase = [0, 1, 0, 2][Math.floor(4 * (1 - g.cool / g.stride)) % 4];
+    const phase = !g.walking
+      ? 0
+      : [0, 1, 0, 2][Math.floor(4 * (1 - g.cool / g.stride)) % 4];
     pixels(
       hero(g.dir, phase),
       (g.pos % W) * 24 - (g.dir % W) * offset,
       Math.floor(g.pos / W) * 24 -
         2 -
-        Number(!!phase) -
+        (phase ? 2 : 0) -
         Math.trunc(g.dir / W) * offset,
     );
     if (g.shield || g.grace || g.bonus) {

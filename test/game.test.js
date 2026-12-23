@@ -8,6 +8,7 @@ test("bomb blocks return and a blast reveals a locked exit", () => {
   // Isolate lock behavior by moving the gate to the first brick for this fixture.
   const g = game();
   g.exit = tile(4, 1);
+  g.range = 2;
   move(g, 1);
   ticks(g, 14);
   plant(g);
@@ -18,11 +19,11 @@ test("bomb blocks return and a blast reveals a locked exit", () => {
   move(g, 1);
   assert.equal(g.pos, tile(1, 1));
   move(g, W);
-  ticks(g, 120);
+  ticks(g, 105);
   assert(g.blocks.has(g.exit));
   step(g);
   assert(!g.blocks.has(g.exit));
-  ticks(g, 20);
+  ticks(g, 24);
   move(g, -W);
   ticks(g, 14);
   for (let i = 0; i < 3; i++) {
@@ -113,7 +114,7 @@ test("upgrade types, gate lock and victory", () => {
   g.pos = g.exit;
   g.items.set(g.pos, "range");
   step(g);
-  assert.equal(g.range, 3);
+  assert.equal(g.range, 2);
   g.items.set(g.pos, "capacity");
   step(g);
   assert.equal(g.capacity, 2);
@@ -151,8 +152,8 @@ test("cleared bricks reveal real upgrades and flames defeat pests", () => {
   step(g);
   assert.equal(g.items.get(tile(4, 3)), "range");
   assert.equal(g.enemies.length, 0);
-  ticks(g, 20);
+  ticks(g, 24);
   g.pos = tile(4, 3);
   step(g);
-  assert.equal(g.range, 3);
+  assert.equal(g.range, 2);
 });

@@ -34,7 +34,7 @@ test("remote waits, fires in order and still chains", () => {
   plant(g);
   detonate(g);
   step(g);
-  assert.equal(g.bombs[0].time, 134);
+  assert.equal(g.bombs[0].time, 119);
   g.bombs = [];
   take(g, "remote");
   take(g, "capacity");
@@ -60,6 +60,7 @@ test("boots speed movement, shield absorbs a hit and covers lingering flames", (
   take(g, "speed");
   move(g, 1);
   assert(g.cool === 10);
+  tick(g, 10);
   take(g, "shield");
   g.fire.set(g.pos, 18);
   tick(g, 20);
@@ -196,4 +197,38 @@ test("reversing mid-step preserves coordinates and bombs fall underfoot", () => 
   assert.equal(g.bombs[0].pos, tile(7, 5));
   move(g, -1);
   assert.equal(g.dir, 1);
+});
+test("seed pods roam through turns beyond the spawn corridor", () => {
+  const g = game(),
+    pod = g.enemies.find((e) => e.kind === "pod");
+  g.grace = 1300;
+  const columns = new Set();
+  for (let i = 0; i < 1200; i++) {
+    step(g);
+    columns.add(pod.pos % W);
+    assert(!g.walls.has(pod.pos) && !g.blocks.has(pod.pos));
+  }
+  assert(columns.size >= 4);
+});
+test("release stops between centers and a turn finds the nearer open lane", () => {
+  const g = game();
+  move(g, 1);
+  tick(g, 5);
+  const before = g.cool;
+  for (let i = 0; i < 10; i++) step(g, 0);
+  assert.equal(g.cool, before);
+  for (let i = 0; i < 10; i++) step(g, W);
+  assert.equal(g.dir, W);
+  assert.equal(g.pos, tile(1, 2));
+});
+test("starter blast reaches one cell after 120 ticks and fades after 23", () => {
+  const g = game();
+  plant(g);
+  g.pos = tile(3, 3);
+  tick(g, 119);
+  assert(!g.fire.size);
+  step(g);
+  assert.equal(g.fire.size, 3);
+  tick(g, 23);
+  assert(!g.fire.size);
 });

@@ -15,24 +15,25 @@ export const palette = {
   a: "#50eeff",
 };
 // One 12 by 13 frame. Keep the feet anchored at the base of the tile.
+// A folded sunflower hat with a crimson ribbon and swept brim.
 const cap = [
-  "......ggg...",
-  "...kddggk...",
-  "..kgwwgggk..",
-  "..kggggggk..",
-  ".kddddddddk.",
+  "....kkkk....",
+  "...kwwyyk...",
+  "..kwyyyyyk..",
+  "..krrrrrrk..",
+  "kyyyyyyyyyyk",
 ];
-const front = [...cap, "..kfkffkfk..", "..kfkffkfk..", "...kffffk..."];
-const back = [...cap, "..kooooook..", "..kooyyook..", "...kkkkkk..."];
+const front = [...cap, "..kkffffkk..", "..kfkffkfk..", "...kffffk..."];
+const back = [...cap, "..kooooook..", "..koorrook..", "...kkrrkk..."];
 const side = [
-  "....ggg.....",
-  "..kddgk.....",
-  ".kgwwggk....",
-  ".kggggggk...",
-  ".kddddddddk.",
-  "..kooffkk...",
-  "..kooffffk..",
-  "...kkfffk...",
+  "....kkkk....",
+  "...kwyyyk...",
+  "..kwyyyyyk..",
+  "..krrrrrrk..",
+  ".koyyyyyyyyk",
+  "..kooofffk..",
+  "..kooffkfk..",
+  "...kkffffk..",
 ];
 const boots = [
   ["...kbkkbk...", "..kookkook.."],
@@ -65,7 +66,9 @@ export function hero(dir, phase) {
         "..kk.kook...",
       ],
     ][phase];
-    const frame = [...side, ...rows];
+    const head = phase ? side.map((row) => "." + row.slice(0, 11)) : side;
+    if (phase) rows[0] = (phase === 1 ? "rrr" : "krr") + "rrrrwk...";
+    const frame = [...head, ...rows];
     return dir < 0 ? mirror(frame) : frame;
   }
   const shirt =
@@ -80,7 +83,9 @@ export function hero(dir, phase) {
     shirt[1] = "..kb" + shirt[1].slice(4, 8) + "wwk.";
     shirt[2] = ".kww" + shirt[2].slice(4, 8) + "kk..";
   }
-  return [...(dir === -W ? back : front), ...shirt, ...boots[phase]];
+  const head = [...(dir === -W ? back : front)];
+  if (phase) head[4] = phase === 1 ? "oyyyyyyyyyyk" : "kyyyyyyyyyyo";
+  return [...head, ...shirt, ...boots[phase]];
 }
 const bugs = {
   pod: [
@@ -155,8 +160,16 @@ const bugs = {
     "............",
   ],
 };
-export function pest(kind, phase) {
+export function pest(kind, phase, dir = 0) {
   const rows = [...bugs[kind]];
+  if (kind === "pod" && Math.abs(dir) === 1) {
+    rows[5] = "kooookookook";
+    rows[6] = "kyoookookoyk";
+    if (dir < 0) {
+      rows[5] = mirror([rows[5]])[0];
+      rows[6] = mirror([rows[6]])[0];
+    }
+  }
   if (!phase) return rows;
   switch (kind) {
     case "pod":

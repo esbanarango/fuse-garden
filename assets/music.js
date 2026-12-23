@@ -20,11 +20,11 @@ const cues = {
   start: [0.075, 62, 69, 74, 0, 78, 76, 81, 81],
   remote: [0.035, 81, 0, 88, 0, 81],
   shield: [0.035, 91, 86, 82, 78, 74, 70, 65, 60],
-  step: [0.016, 74, 70, 62, 48],
-  stride: [0.016, 69, 66, 59, 45],
+  step: [0.014, 77, 65, 56, 43],
+  stride: [0.014, 72, 61, 52, 40],
   pop: [0.045, 64, 76, 83, 88],
   plant: [0.018, 42, 54, 66, 49, 40, 35, 30],
-  blast: [0.033, 59, 50, 43, 38, 35, 32, 29, 26, 25, 24, 23, 22],
+  blast: [0.038, 59, 50, 43, 38, 35, 32, 29, 26, 25, 24, 23, 22],
   bloom: [0.07, 76, 84, 88, 91],
   death: [0.105, 74, 71, 66, 60, 53, 48],
   clear: [0.09, 67, 72, 76, 79, 0, 84, 88],
@@ -62,7 +62,7 @@ function marchTheme(data) {
           data,
           tick * beat,
           pitch - 12,
-          beat * (span === 1 ? 0.72 : Math.min(1.9, span - 0.6)),
+          beat * (span === 1 ? 0.62 : Math.min(1.75, span - 0.6)),
           0.25,
           span === 1 ? "thin" : "lead",
         );
@@ -206,7 +206,7 @@ export function render(name) {
   if (name === "blast") {
     noise(data, 0, 0.09, 0.44, 2);
     noise(data, 0.045, 0.16, 0.34, 6);
-    noise(data, 0.133, 0.26, 0.32, 14);
+    noise(data, 0.133, 0.31, 0.32, 14);
   }
   // Smooth the upper harmonics of the effects as well as the music.
   for (let i = 1; i < data.length; i++)

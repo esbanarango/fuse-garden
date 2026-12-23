@@ -56,8 +56,15 @@ try {
   };
   async function play(sequence) {
     for (const key of sequence) {
-      if (key !== ".") await page.keyboard.press(keys[key]);
-      await page.clock.runFor(300);
+      if ("rlud".includes(key)) {
+        await page.keyboard.down(keys[key]);
+        await page.clock.runFor(240);
+        await page.keyboard.up(keys[key]);
+        await page.clock.runFor(80);
+      } else {
+        if (key !== ".") await page.keyboard.press(keys[key]);
+        await page.clock.runFor(320);
+      }
     }
   }
   const checkGoal = async (text) =>
@@ -74,17 +81,10 @@ try {
     [360, 348, 168, 168, 168, 255],
   );
   await checkGoal("Enemies: 6 · Exit hidden");
-  await play("bld........urrr");
-  await checkGoal("Enemies: 6 · Exit hidden");
-  assert.equal(await page.locator("#level").textContent(), "01");
-  // Break through the center row, then trap the hunter below it.
-  await play("lddddbuul.......rddbuul.......");
+  // Approach the range pickup and catch two roaming enemies.
+  await play("rddbrrddrurbuulr.rr");
   await checkGoal("Enemies: 4 · Exit hidden");
-  // Catch the red patrol, then the second pod in the lingering flames.
-  await play("rddrrrr............blll.......");
-  await checkGoal("Enemies: 2 · Exit hidden");
-  // Blast the teal remote, collect it and cross the viewport boundary.
-  await play("rrrr....blll.......rrrrrrrrrrrr");
+  await play("ddrbruuruulddrr");
   assert.match(await page.locator("#tools").textContent(), /Remote/);
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
@@ -92,16 +92,14 @@ try {
       for (let i = 0; i < 232; i++) if (pixels[i * 4] === 69) return i;
       return -1;
     });
-  assert.equal(await radarStart(), 80);
-  await play("blll..");
+  assert.equal(await radarStart(), 32);
+  await play("dbur");
   assert.equal(await page.locator("#fire").isEnabled(), true);
-  await play("x..");
+  await play("xrrrrrdburxbrdx");
   await checkGoal("Enemies: 1 · Exit hidden");
-  await play("rrrrblllx..rrrrrrblll..x..");
-  await checkGoal("Enemies: 0 · Exit hidden");
-  await play("rrrrrblllx..");
+  await play("rubrrrrxbddldx");
   await checkGoal("Exit open!");
-  await play("rrrrr.");
+  await play("burruu");
   assert.equal(await radarStart(), 0);
   await checkGoal("Bonus · Invincible · 8 left");
   await play("b");

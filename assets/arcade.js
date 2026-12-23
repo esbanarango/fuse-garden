@@ -10,12 +10,14 @@ export function mount(root) {
   const on = (target, name, fn) =>
     target.addEventListener(name, fn, { signal: events.signal });
   const held = new Map();
+  // Keep even a press and release between animation frames responsive.
+  let tap = 0,
+    tapTicks = 0;
   function stopMoving() {
     held.clear();
-    queued = 0;
+    tapTicks = 0;
   }
   let g = game(),
-    queued = 0,
     muted = false,
     audio = soundChip(),
     frame,
@@ -60,13 +62,9 @@ export function mount(root) {
     }
     if (typeof key === "number") {
       held.set(source, key);
-      queued = g.cool ? key : 0;
-      const before = g.pos;
+      tap = key;
+      tapTicks = 3;
       move(g, key);
-      if (g.pos !== before) {
-        queued = 0;
-        footstep();
-      }
     }
   }
   const keys = {
@@ -122,11 +120,12 @@ export function mount(root) {
   }
   function tick() {
     const previousCount = g.enemies.length;
-    const { level, lives, score, status, bonus, pos, shield } = g,
+    const { level, lives, score, status, bonus, shield } = g,
       gate = exitState(g),
       n = g.bombs.length;
-    step(g, queued || [...held.values()].at(-1));
-    if (g.cool === 0 || g.cool === g.stride) queued = 0;
+    const before = g.cool;
+    step(g, [...held.values()].at(-1) ?? (tapTicks ? tap : 0));
+    if (tapTicks) tapTicks--;
     if (g.lives < lives) {
       stopMoving();
       audio.cue(g.lives ? "death" : "over");
@@ -135,7 +134,7 @@ export function mount(root) {
       audio.cue("clear");
     } else if (status !== g.status && g.status === "In bloom") audio.cue("win");
     else {
-      if (pos !== g.pos) footstep();
+      if (before > g.stride / 2 && g.cool <= g.stride / 2) footstep();
       if (g.bombs.length < n) audio.cue("blast");
       if (shield && !g.shield) audio.cue("shield");
       else if (gate !== exitState(g)) audio.cue("bloom");

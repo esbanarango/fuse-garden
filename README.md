@@ -7,8 +7,8 @@ A single-player browser arcade game. Defeat every enemy, blast the brick hiding 
 | Input | Action |
 | --- | --- |
 | Enter or Start | Start, resume or replay |
-| Arrows or WASD | Move one tile or hold to run |
-| Space | Plant a bomb with a 2.7-second fuse, or a remote bomb after collecting the teal radio |
+| Arrows or WASD | Tap to nudge or hold to run |
+| Space | Plant a bomb with a 2.4-second fuse, or a remote bomb after collecting the teal radio |
 | X or Fire | Detonate the oldest remote bomb |
 | P | Pause or resume |
 | M | Toggle sound |
@@ -16,7 +16,7 @@ A single-player browser arcade game. Defeat every enemy, blast the brick hiding 
 
 Touch devices have direction, Bomb and Fire buttons. Switching windows pauses play. Each plot has one hidden exit. You can find it before or after defeating the enemies. A red bar means the exit is still locked. When it sparkles, step on it to advance.
 
-Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Orange seed pods hop up and down across a lane, red beetles patrol, purple beetles hunt, gold runners sprint, and moths chase you across breakable bricks. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Lightning increases movement speed. A shield absorbs one hit and gives you 1.5 seconds to escape. Remote bombs wait for your signal or a chain reaction. Upgrades carry between plots and survive a lost life. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per enemy and five per remaining second at the gate.
+Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Fire starts at one tile in each open direction and lasts 0.46 seconds. Orange seed pods roam and choose turns at junctions, red beetles patrol, purple beetles hunt, gold runners sprint, and moths chase you across breakable bricks. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Lightning increases movement speed. A shield absorbs one hit and gives you 1.5 seconds to escape. Remote bombs wait for your signal or a chain reaction. Upgrades carry between plots and survive a lost life. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per enemy and five per remaining second at the gate.
 
 Each garden spans 29 columns and 13 rows. Six enemies guard the first garden. Each subsequent plot adds one more. The map strip marks your position in white, enemies in red and the discovered gate in gold. The shaded band tracks the 15 visible columns. In plot one the radio is under a brick in the long corridor above the center.
 
@@ -67,12 +67,12 @@ Gameplay screenshots in [AIPT](https://aiptcomics.com/2020/02/25/retro-review-bo
 
 ## Motion and audio study
 
-I compared sampled frames from [archived NES gameplay](https://archive.org/details/bomberman-nes) with a keyboard run in Chromium. The first straight walk in the attract demo (around 37–39 seconds) showed how fast the garden's old 140 ms step looked. The gardener now crosses a tile in 280 ms or 200 ms with boots. Hold a direction and tap another to turn at the next tile. Releasing the second direction returns control to the first. Reverse mid-step to back out of a lane. A bomb lands on the tile under your feet and blocks a reversal onto that tile. Enemies choose a path at tile centers and check for new bombs at the crossing. Contact uses drawn positions.
+I compared sampled frames from [archived NES gameplay](https://archive.org/details/bomberman-nes) with a keyboard run in Chromium. The first straight walk in the attract demo (around 37–39 seconds) showed how fast the garden's old 140 ms step looked. The gardener now crosses a tile in 280 ms or 200 ms with boots. Release to stop between tiles. Hold a perpendicular direction to turn into a nearby opening. Releasing the second direction returns control to the first. Reverse mid-step to back out of a lane. A bomb lands on the tile under your feet and blocks a reversal onto that tile. Enemies choose a path at tile centers and check for new bombs at the crossing. Contact uses drawn positions.
 
 The demo was silent. I compared the level and frequency balance of the first 12 seconds of the losing-lives clip with the synthesized loop. The clip includes effects and pauses, so these measurements only guided the mix. The new score leaves more space between bass notes and drops in level for explosions and enemy hits. No footage or sampled audio ships with the game.
 
 ## Cast and music
 
-The gardener wears a leaf cap, a scarf and a seed pack. Each direction has a resting pose and two walking poses. Watch for the red patrol's spotted shell, the hunter's purple horn, the runner's gold ears and the moth's folding cyan wings.
+The gardener wears a sunflower hat, a scarf and a seed pack. Each direction has a resting pose and two walking poses. Watch for the red patrol's spotted shell, the hunter's purple horn, the runner's gold ears and the moth's folding cyan wings.
 
 The original main theme, Sprout March, pairs two pulse voices with triangle bass and noise percussion. The revised arrangement has a lower lead and a rest every two bars. A rising chirp signals remote placement. A descending trill means a shield broke. The start fanfare plays once per new game.
