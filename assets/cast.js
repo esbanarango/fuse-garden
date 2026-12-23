@@ -14,86 +14,90 @@ export const palette = {
   v: "#6230ac",
   a: "#50eeff",
 };
+// One 12 by 13 frame. Keep the feet anchored at the base of the tile.
 const cap = [
-  "......kgggk.",
-  "..kggkdggk..",
-  "...kddgkk...",
-  "...kkkkkk...",
-  "..kyyyyyyk..",
-  ".kyywwyyyyk.",
-  ".kooooooook.",
+  "......ggg...",
+  "...kddggk...",
+  "..kgwwgggk..",
+  "..kggggggk..",
+  ".kddddddddk.",
 ];
-const front = [
-  ...cap,
-  "kyyyyyyyyyyk",
-  "..kfkffkfk..",
-  "..kfkffkfk..",
-  "...kffffk...",
-];
-const back = [
-  ...cap,
-  "kyyyyyyyyyyk",
-  "..kooooook..",
-  "..kookkook..",
-  "...kkkkkk...",
-];
+const front = [...cap, "..kfkffkfk..", "..kfkffkfk..", "...kffffk..."];
+const back = [...cap, "..kooooook..", "..kooyyook..", "...kkkkkk..."];
 const side = [
-  "....kggk....",
-  ".kggkdgk....",
-  "..kddkk.....",
-  "..kkkkkk....",
-  ".kyyyyyyk...",
-  ".kywwyyyyk..",
-  ".koooooook..",
-  ".kyyyyyyyyyk",
-  "..kooffkfk..",
-  "..kooffkffk.",
-  "...kkffffk..",
+  "....ggg.....",
+  "..kddgk.....",
+  ".kgwwggk....",
+  ".kggggggk...",
+  ".kddddddddk.",
+  "..kooffkk...",
+  "..kooffffk..",
+  "...kkfffk...",
 ];
 const boots = [
-  ["..kbbkkbbk..", "..krrkkrrk.."],
-  ["..krrkkbbk..", "......krrk.."],
-  ["..kbbkkrrk..", "..krrk......"],
+  ["...kbkkbk...", "..kookkook.."],
+  ["..kookkbk...", "..kkkkkook.."],
+  ["...kbkkook..", "..kookkkkk.."],
 ];
 const mirror = (rows) => rows.map((row) => [...row].reverse().join(""));
 export function hero(dir, phase) {
   if (Math.abs(dir) === 1) {
-    const frame = [
-      ...side,
-      ...[
-        [
-          "..kgrrrrk...",
-          ".kdgbbwwk...",
-          "..kgbbwwk...",
-          "...kbbbk....",
-          "...krrrkk...",
-        ],
-        [
-          "..kgrrrrk...",
-          ".kdgbbbkwwk.",
-          ".kggbbbkwwk.",
-          "..kbbkbbbk..",
-          ".krrk..krrk.",
-        ],
-        [
-          "..kgrrrrk...",
-          ".kdgwwbbk...",
-          "..kwwwbbk...",
-          "..kbbkbbk...",
-          "..krrk.krrk.",
-        ],
-      ][phase],
-    ];
+    const rows = [
+      [
+        "..krrrwwk...",
+        ".kyybwwbk...",
+        ".kyybbwwk...",
+        "...kbbbk....",
+        "...kkoook...",
+      ],
+      [
+        ".rrkrrwwk...",
+        "..kyybbkwwk.",
+        ".kwybbbbkk..",
+        "..kbbkkbok..",
+        ".kook..kkok.",
+      ],
+      [
+        "..krrrwwk...",
+        ".kyywwbbk...",
+        "..kwwbbbk...",
+        ".kookkbbk...",
+        "..kk.kook...",
+      ],
+    ][phase];
+    const frame = [...side, ...rows];
     return dir < 0 ? mirror(frame) : frame;
   }
-  const torso =
+  const shirt =
     dir === -W
-      ? ["..kbggggbk..", ".kwkgyygkwk.", ".kwkggggkwk."]
-      : ["..kbrrrrbk..", ".kwbybbybwk.", ".kwkbbbbkwk."];
-  if (phase) torso[2] = phase === 1 ? "...kbbbbkwk." : ".kwkbbbbk...";
-  return [...(dir === -W ? back : front), ...torso, ...boots[phase]];
+      ? ["..kwrrrwk...", "..kbyyyybk..", "..kbyyyybk.."]
+      : ["...krrrrk...", "..kwbyybwk..", "..kwbbbbwk.."];
+  if (phase === 1) {
+    shirt[1] = ".kww" + shirt[1].slice(4, 8) + "bk..";
+    shirt[2] = "..kk" + shirt[2].slice(4, 8) + "wwk.";
+  }
+  if (phase === 2) {
+    shirt[1] = "..kb" + shirt[1].slice(4, 8) + "wwk.";
+    shirt[2] = ".kww" + shirt[2].slice(4, 8) + "kk..";
+  }
+  return [...(dir === -W ? back : front), ...shirt, ...boots[phase]];
 }
 const bugs = {
+  pod: [
+    "...gg..gg...",
+    "....kggk....",
+    "..kkkookkk..",
+    ".kowooooook.",
+    "koowoooooook",
+    "koookookoook",
+    "kyookookooyk",
+    "kyoooooooyyk",
+    ".kyykkkkyyk.",
+    "..kyyyyyyk..",
+    "...kkookk...",
+    ".....kk.....",
+  ],
+
   bug: [
     "..k......k..",
     "...kkkkkk...",
@@ -155,13 +159,25 @@ export function pest(kind, phase) {
   const rows = [...bugs[kind]];
   if (!phase) return rows;
   switch (kind) {
+    case "pod":
+      rows[0] = "..gg....gg..";
+      rows[1] = "...ggkkgg...";
+      rows[8] = ".kyyoooyyyk.";
+      rows[9] = "..kyykkyyk..";
+      rows[10] = "..kkkyykkk..";
+      rows[11] = "...kk..kk...";
+      break;
     case "bug":
+      rows[3] = ".krrwrrrwrk.";
+      rows[10] = ".kkkkkkkkk..";
       rows[0] = "...k....k...";
       rows[11] = "...kk..kk...";
       break;
     case "hunter":
       rows[0] = "...kk..kk...";
       rows[1] = "...kppppk...";
+      rows[9] = ".kvkkyykkvk.";
+      rows[10] = ".kkvvvvvvkk.";
       rows[11] = "...kk..kk...";
       break;
     case "runner":

@@ -16,9 +16,9 @@ A single-player browser arcade game. Defeat every enemy, blast the brick hiding 
 
 Touch devices have direction, Bomb and Fire buttons. Switching windows pauses play. Each plot has one hidden exit. You can find it before or after defeating the enemies. A red bar means the exit is still locked. When it sparkles, step on it to advance.
 
-Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Red beetles patrol, purple beetles hunt, gold runners sprint, and moths chase you across breakable bricks. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Lightning increases movement speed. A shield absorbs one hit and gives you 1.5 seconds to escape. Remote bombs wait for your signal or a chain reaction. Upgrades carry between plots and survive a lost life. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per enemy and five per remaining second at the gate.
+Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Orange seed pods hop up and down across a lane, red beetles patrol, purple beetles hunt, gold runners sprint, and moths chase you across breakable bricks. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Lightning increases movement speed. A shield absorbs one hit and gives you 1.5 seconds to escape. Remote bombs wait for your signal or a chain reaction. Upgrades carry between plots and survive a lost life. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per enemy and five per remaining second at the gate.
 
-Each garden spans 25 columns. The map strip marks your position in white, enemies in red and the discovered gate in gold. The shaded band tracks the 15 visible columns. In plot one the radio is under a brick halfway across the middle row.
+Each garden spans 29 columns and 13 rows. Six enemies guard the first garden. Each subsequent plot adds one more. The map strip marks your position in white, enemies in red and the discovered gate in gold. The shaded band tracks the 15 visible columns. In plot one the radio is under a brick in the long corridor above the center.
 
 After plots 1, 3 and 5, the blue bonus gardens give you 20 invincible seconds to blast eight enemies at 300 points each. Clearing the swarm early awards a life. When time runs out, play continues to the next plot without penalty.
 
@@ -59,20 +59,20 @@ The deployment branch is `gh-pages`. Select **Settings → Pages → Deploy from
 
 ## Picture and sound
 
-The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a separate faster melody when the exit opens. M or the sound button mutes both music and effects.
+The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a faster melody after the last enemy falls, even if the gate is still hidden. M or the sound button mutes both music and effects.
 
 Reference research included [NESdev's APU basics](https://www.nesdev.org/wiki/APU_basics), [the 1985 soundtrack cue listing](https://www.youtube.com/watch?v=yUkdlD4E5Hk) and [the NES gameplay description](https://www.gamesdatabase.org/game/nintendo-nes/bomberman.aspx). Fuse Garden uses original compositions and synthesized cues, with no imported recordings or sprite sheets.
 
-Gameplay screenshots in [AIPT](https://aiptcomics.com/2020/02/25/retro-review-bomberman-nes/) and [The Game Hoard](https://thegamehoard.com/2021/02/26/bomberman-nes/) informed the flat green field, grayscale masonry and in-frame bitmap counters. The game uses a 4:3 display with a 36-pixel status area above the board. The P counter shows the plot number. The timer turns gold for the last ten seconds.
+Gameplay screenshots in [AIPT](https://aiptcomics.com/2020/02/25/retro-review-bomberman-nes/) and [The Game Hoard](https://thegamehoard.com/2021/02/26/bomberman-nes/) informed the flat green field, grayscale masonry and in-frame bitmap counters. The game uses a 6:5 display with a 36-pixel status area above the board. The P counter shows the plot number. The timer turns gold for the last ten seconds.
 
 ## Motion and audio study
 
-I compared sampled frames from [archived NES gameplay](https://archive.org/details/bomberman-nes) with a keyboard run in Chromium. The first straight walk in the attract demo (around 37–39 seconds) showed how fast the garden's old 140 ms step looked. The gardener now crosses a tile in 280 ms or 200 ms with boots. Hold a direction and tap another to turn at the next tile. Releasing the second direction returns control to the first. Enemies choose a path at tile centers and check for new bombs at the crossing. Contact uses drawn positions.
+I compared sampled frames from [archived NES gameplay](https://archive.org/details/bomberman-nes) with a keyboard run in Chromium. The first straight walk in the attract demo (around 37–39 seconds) showed how fast the garden's old 140 ms step looked. The gardener now crosses a tile in 280 ms or 200 ms with boots. Hold a direction and tap another to turn at the next tile. Releasing the second direction returns control to the first. Reverse mid-step to back out of a lane. A bomb lands on the tile under your feet and blocks a reversal onto that tile. Enemies choose a path at tile centers and check for new bombs at the crossing. Contact uses drawn positions.
 
 The demo was silent. I compared the level and frequency balance of the first 12 seconds of the losing-lives clip with the synthesized loop. The clip includes effects and pauses, so these measurements only guided the mix. The new score leaves more space between bass notes and drops in level for explosions and enemy hits. No footage or sampled audio ships with the game.
 
 ## Cast and music
 
-The gardener wears a sprouting straw hat, a scarf and a seed pack. Each direction has a resting pose and two walking poses. Watch for the red patrol's spotted shell, the hunter's purple horn, the runner's gold ears and the moth's folding cyan wings.
+The gardener wears a leaf cap, a scarf and a seed pack. Each direction has a resting pose and two walking poses. Watch for the red patrol's spotted shell, the hunter's purple horn, the runner's gold ears and the moth's folding cyan wings.
 
-The original main theme, Sprout March, pairs two pulse voices with triangle bass and noise percussion. A rising chirp signals remote placement. A descending trill means a shield broke. The start fanfare plays once per new game.
+The original main theme, Sprout March, pairs two pulse voices with triangle bass and noise percussion. The revised arrangement has a lower lead and a rest every two bars. A rising chirp signals remote placement. A descending trill means a shield broke. The start fanfare plays once per new game.

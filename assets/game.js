@@ -1,5 +1,5 @@
-export const W = 25,
-  H = 11,
+export const W = 29,
+  H = 13,
   view = 15,
   size = 24;
 export const tile = (x, y) => y * W + x;
@@ -16,7 +16,7 @@ const entry = [
   "#....#.##..#.",
 ];
 const exits = [
-  [4, 1],
+  [25, 5],
   [19, 5],
   [8, 3],
   [21, 9],
@@ -27,6 +27,9 @@ const roster = [
   [12, 7, "bug"],
   [3, 7, "hunter"],
   [17, 7, "runner"],
+  [5, 4, "pod"],
+  [9, 4, "pod"],
+  [23, 6, "pod"],
   [21, 3, "moth"],
   [9, 3, "runner"],
   [15, 9, "hunter"],
@@ -51,13 +54,21 @@ function terrain(level, bonus) {
       walls.add(i);
     else if (!bonus) {
       const brick =
-        level === 1 && x <= 13 ? entry[y - 1][x - 1] === "#" : seed % 100 < 26;
+        level === 1 && x <= 13 && y <= entry.length
+          ? entry[y - 1][x - 1] === "#"
+          : seed % 100 < 21;
       if (brick && !(x <= 3 && y <= 3)) blocks.add(i);
     }
   }
   if (level === 1 && !bonus) {
-    for (let x = 11; x <= 18; x++) blocks.delete(tile(x, 5));
+    for (let x = 11; x <= 24; x++) blocks.delete(tile(x, 5));
+    blocks.add(tile(20, 5));
+    for (const x of [7, 13, 19, 25])
+      for (let y = 8; y <= 11; y++) blocks.delete(tile(x, y));
+    for (let x = 2; x < 27; x++) if (x % 7) blocks.delete(tile(x, 11));
     blocks.delete(tile(17, 6));
+    blocks.delete(tile(16, 7));
+    blocks.delete(tile(18, 7));
     blocks.add(tile(15, 7));
     blocks.add(tile(19, 7));
   }
@@ -80,10 +91,14 @@ export function game(level = 1, bonus = false) {
       blocks.add(tile(x, y));
     }
   }
-  const enemies = roster.slice(0, bonus ? 8 : level + 2).map(([x, y, kind]) => {
+  const enemies = roster.slice(0, bonus ? 8 : level + 5).map(([x, y, kind]) => {
     const pos = tile(x, y);
     blocks.delete(pos);
-    return { pos, kind, dir: -1 };
+    if (kind === "pod") {
+      blocks.delete(pos - W);
+      blocks.delete(pos + W);
+    }
+    return { pos, kind, home: pos, dir: kind === "pod" ? W : -1 };
   });
   return {
     level,
@@ -134,21 +149,27 @@ function open(g, p, fly = false) {
   );
 }
 export function move(g, d) {
-  if (
-    g.status !== "Play" ||
-    g.cool ||
-    !directions.includes(d) ||
-    !open(g, g.pos + d)
-  )
+  if (g.status !== "Play" || !directions.includes(d) || !open(g, g.pos + d))
     return;
+  if (g.cool) {
+    if (d !== -g.dir) return;
+    g.pos += d;
+    g.dir = d;
+    g.cool = g.stride - g.cool;
+    return;
+  }
   g.dir = d;
   g.pos += d;
   g.stride = g.speed ? 10 : 14;
   g.cool = g.stride;
 }
+function underfoot(g) {
+  return g.cool > g.stride / 2 ? g.pos - g.dir : g.pos;
+}
 export function plant(g) {
-  if (g.status === "Play" && g.bombs.length < g.capacity && open(g, g.pos))
-    g.bombs.push({ pos: g.pos, time: g.remote ? null : 135 });
+  const pos = underfoot(g);
+  if (g.status === "Play" && g.bombs.length < g.capacity && open(g, pos))
+    g.bombs.push({ pos, time: g.remote ? null : 135 });
 }
 export function detonate(g) {
   if (g.status !== "Play" || !g.remote) return;
@@ -180,6 +201,13 @@ function chooseTurn(g, e) {
   const choices = directions.filter((d) =>
     open(g, e.pos + d, e.kind === "moth"),
   );
+  if (e.kind === "pod") {
+    return (
+      [e.dir, -e.dir].find(
+        (d) => choices.includes(d) && Math.abs(e.pos + d - e.home) <= W,
+      ) || 0
+    );
+  }
   if (!choices.length) return 0;
   const distance = (p) =>
     Math.abs((p % W) - (g.pos % W)) +
@@ -193,7 +221,15 @@ function chooseTurn(g, e) {
 // Plan at tile centers, transfer occupancy at the boundary halfway through a stride.
 function patrol(g, e) {
   const period =
-    e.kind === "runner" ? 14 : e.kind === "moth" ? 33 : 29 - g.level * 2;
+    e.kind === "pod"
+      ? e.home % W === 9
+        ? 34
+        : 31
+      : e.kind === "runner"
+        ? 14
+        : e.kind === "moth"
+          ? 33
+          : 29 - g.level * 2;
   const half = Math.floor(period / 2);
   const phase = (g.age + half) % period;
   if (phase === 0) e.next = chooseTurn(g, e);
@@ -241,7 +277,7 @@ function hurt(g) {
   const touches = (e) =>
     Math.abs((e.pos % W) * size + (e.dx || 0) - x) < 15 &&
     Math.abs(Math.floor(e.pos / W) * size + (e.dy || 0) - y) < 15;
-  const center = g.cool > g.stride / 2 ? g.pos - g.dir : g.pos;
+  const center = underfoot(g);
   if (!g.fire.has(center) && !g.enemies.some(touches)) return false;
   if (!g.shield) return true;
   g.shield = false;
@@ -266,7 +302,7 @@ export function step(g, d) {
   g.time--;
   g.grace = Math.max(0, g.grace - 1);
   g.cool = Math.max(0, g.cool - 1);
-  move(g, d);
+  if (g.pos !== g.exit || exitState(g) !== "open") move(g, d);
   for (const [p, t] of g.fire)
     t === 1 ? g.fire.delete(p) : g.fire.set(p, t - 1);
   for (const b of [...g.bombs])

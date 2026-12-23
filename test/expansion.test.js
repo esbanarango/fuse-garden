@@ -173,3 +173,27 @@ test("a newly planted bomb turns a beetle back before it crosses", () => {
   tick(g, 12);
   assert.equal(e.dx, 0);
 });
+test("opening garden has four visible pests and an exit beyond the first screen", () => {
+  const g = game();
+  assert(g.exit % W > 15 && g.blocks.has(g.exit));
+  assert.equal(g.enemies.filter((e) => e.pos % W < 15).length, 4);
+  assert.equal(g.enemies.length, 6);
+});
+test("reversing mid-step preserves coordinates and bombs fall underfoot", () => {
+  const g = game();
+  g.pos = tile(7, 5);
+  move(g, 1);
+  tick(g, 4);
+  const x = camera(g);
+  move(g, -1);
+  assert.equal(camera(g), x);
+  assert.equal(g.dir, -1);
+  tick(g, 4);
+  assert.equal(g.cool, 0);
+  move(g, 1);
+  tick(g, 2);
+  plant(g);
+  assert.equal(g.bombs[0].pos, tile(7, 5));
+  move(g, -1);
+  assert.equal(g.dir, 1);
+});

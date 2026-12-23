@@ -20,10 +20,10 @@ const cues = {
   start: [0.075, 62, 69, 74, 0, 78, 76, 81, 81],
   remote: [0.035, 81, 0, 88, 0, 81],
   shield: [0.035, 91, 86, 82, 78, 74, 70, 65, 60],
-  step: [0.019, 72, 65, 51],
-  stride: [0.019, 76, 69, 55],
+  step: [0.016, 74, 70, 62, 48],
+  stride: [0.016, 69, 66, 59, 45],
   pop: [0.045, 64, 76, 83, 88],
-  plant: [0.022, 48, 54, 62, 65, 49, 37],
+  plant: [0.018, 42, 54, 66, 49, 40, 35, 30],
   blast: [0.033, 59, 50, 43, 38, 35, 32, 29, 26, 25, 24, 23, 22],
   bloom: [0.07, 76, 84, 88, 91],
   death: [0.105, 74, 71, 66, 60, 53, 48],
@@ -61,12 +61,13 @@ function marchTheme(data) {
         note(
           data,
           tick * beat,
-          pitch,
-          beat * (span - 0.3),
-          0.225,
+          pitch - 12,
+          beat * (span === 1 ? 0.72 : Math.min(1.9, span - 0.6)),
+          0.25,
           span === 1 ? "thin" : "lead",
         );
-      else note(data, tick * beat, root + 19, beat * 1.3, 0.1, "pulse");
+      else if (j === 0 || tick % 16 < 14)
+        note(data, tick * beat, root + 19, beat * 0.65, 0.08, "pulse");
       tick += span;
     }
     for (let i = 0; i < 4; i++) {
@@ -76,17 +77,18 @@ function marchTheme(data) {
         t,
         root + [0, 7, 12, 7][i] - 12,
         beat * (i % 2 ? 1.4 : 2.5),
-        0.155,
+        0.185,
         "bass",
       );
-      note(
-        data,
-        t + 2 * beat,
-        root + [12, 19, 12, 24][i],
-        beat * 0.76,
-        0.085,
-        "pulse",
-      );
+      if (i !== 3)
+        note(
+          data,
+          t + 2 * beat,
+          root + [12, 19, 12, 24][i],
+          beat * 0.76,
+          0.085,
+          "pulse",
+        );
       noise(
         data,
         t,
@@ -180,7 +182,7 @@ export function render(name) {
     compose(data, gate, name === "bonus");
     // Roll off the hard upper harmonics and leave air between phrases.
     for (let i = 1; i < data.length; i++)
-      data[i] = 0.46 * data[i] + 0.54 * data[i - 1];
+      data[i] = 0.31 * data[i] + 0.69 * data[i - 1];
     return data;
   }
   const foot = name === "step" || name === "stride";
@@ -206,6 +208,9 @@ export function render(name) {
     noise(data, 0.045, 0.16, 0.34, 6);
     noise(data, 0.133, 0.26, 0.32, 14);
   }
+  // Smooth the upper harmonics of the effects as well as the music.
+  for (let i = 1; i < data.length; i++)
+    data[i] = 0.32 * data[i] + 0.68 * data[i - 1];
   return data;
 }
 

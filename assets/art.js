@@ -122,7 +122,7 @@ const font = {
 };
 export function painter(canvas) {
   canvas.width = 360;
-  canvas.height = 300;
+  canvas.height = H * size + 36;
   const c = canvas.getContext("2d");
   function rect(x, y, w, h, color) {
     c.fillStyle = color;
@@ -140,9 +140,14 @@ export function painter(canvas) {
     pixels(sprites[key], x, y, s);
   }
   function actor(kind, x, y, t, s = 2) {
-    const beat = { runner: 85, moth: 95, hunter: 180, bug: 135 }[kind];
+    const beat = { pod: 155, runner: 85, moth: 95, hunter: 180, bug: 135 }[
+      kind
+    ];
     const phase = Math.floor(t / beat) % 2;
-    const bob = kind === "moth" ? Math.round(2 * Math.sin(t / 140)) : phase;
+    const bob =
+      kind === "pod" || kind === "moth"
+        ? Math.round(2 - 2 * Math.cos(t / 110))
+        : 2 * phase;
     pixels(pest(kind, phase), x, y - bob, s);
   }
   function word(text, y, s, color) {
@@ -239,7 +244,7 @@ export function painter(canvas) {
     rect(0, 0, 360, 264, ink);
     for (let i = 0; i < 56; i++) {
       const x = (i * 137 + 13) % 360,
-        y = (i * i * 31 + 7 * i + 11) % 200;
+        y = ((i * i * 31 + 7 * i + 11) % 250) - 64;
       const bright = (Math.floor(t / 260) + i) % 7 === 0;
       spark(x, y, bright ? 2 : 0, bright ? cream : "#515ca8");
     }
@@ -260,7 +265,7 @@ export function painter(canvas) {
       rect(x, bush, 4, 240 - bush, "#005449");
       rect(x, bush, 4, 4, "#2dab51");
     }
-    lettering("FUSE", -12, 10, [
+    lettering("FUSE", -54, 10, [
       cream,
       "#ffe477",
       gold,
@@ -269,7 +274,7 @@ export function painter(canvas) {
       coral,
       "#ec3038",
     ]);
-    lettering("GARDEN", 80, 8, [
+    lettering("GARDEN", 38, 8, [
       cream,
       cream,
       "#d9faff",
@@ -279,12 +284,12 @@ export function painter(canvas) {
       "#4570ed",
     ]);
     for (const x of [34, 324])
-      spark(x, 25, Math.floor(t / 220) % 2 ? 4 : 6, gold);
+      spark(x, -17, Math.floor(t / 220) % 2 ? 4 : 6, gold);
     for (let x = 0; x < 360; x += 24) brick(x, 240);
     rect(0, 236, 360, 4, "#85ea65");
     for (const x of [5, 34, 300, 331]) sprite("bud", x, 215);
-    pixels(hero(1, [0, 1, 0, 2][Math.floor(t / 120) % 4]), 72, 188, 3);
-    actor("bug", 250, 200, t, 3);
+    pixels(hero(1, [0, 1, 0, 2][Math.floor(t / 120) % 4]), 72, 197, 3);
+    actor("pod", 250, 200, t, 3);
     sprite("bomb", 165, 207, 3);
     spark(190, 207, (Math.floor(t / 110) % 3) + 1, gold);
   }
@@ -304,12 +309,24 @@ export function painter(canvas) {
     shield: "#9238c5",
   };
   function radar(g, left) {
-    const start = 80,
+    const start = (360 - W * 8) / 2,
       width = 8;
     const mark = (pos, color, height) =>
-      rect(start + (pos % W) * width + 2, 251 - height / 2, 4, height, color);
-    rect(start - 3, 244, W * width + 6, 14, ink);
-    rect(start + (left / size) * width, 246, view * width, 10, "#455581");
+      rect(
+        start + (pos % W) * width + 2,
+        H * size - 13 - height / 2,
+        4,
+        height,
+        color,
+      );
+    rect(start - 3, H * size - 20, W * width + 6, 14, ink);
+    rect(
+      start + (left / size) * width,
+      H * size - 18,
+      view * width,
+      10,
+      "#455581",
+    );
     for (const enemy of g.enemies) mark(enemy.pos, coral, 4);
     if (!g.bonus && !g.blocks.has(g.exit)) mark(g.exit, gold, 8);
     mark(g.pos, cream, 6);
@@ -426,12 +443,12 @@ export function painter(canvas) {
     for (const [p, n] of g.fire) flame(g, p, n);
     particles(g);
     const offset = (24 * g.cool) / g.stride;
-    const phase = g.cool > 2 && g.cool < g.stride - 2 ? (g.pos % 2 ? 1 : 2) : 0;
+    const phase = [0, 1, 0, 2][Math.floor(4 * (1 - g.cool / g.stride)) % 4];
     pixels(
       hero(g.dir, phase),
       (g.pos % W) * 24 - (g.dir % W) * offset,
       Math.floor(g.pos / W) * 24 -
-        8 -
+        2 -
         Number(!!phase) -
         Math.trunc(g.dir / W) * offset,
     );
@@ -447,7 +464,7 @@ export function painter(canvas) {
     c.translate(0, 36);
     radar(g, left);
     if (g.status !== "Play") {
-      rect(0, 0, 360, 264, "#191936b8");
+      rect(0, 0, 360, H * size, "#191936b8");
       word(g.status.toUpperCase(), 92, 6, gold);
     }
     c.restore();
@@ -455,8 +472,8 @@ export function painter(canvas) {
   return (g, t) => {
     if (g.status !== "Title") return board(g, t);
     c.save();
-    rect(0, 0, 360, 300, ink);
-    c.translate(0, 36);
+    rect(0, 0, 360, canvas.height, ink);
+    c.translate(0, canvas.height - 264);
     title(t);
     c.restore();
   };

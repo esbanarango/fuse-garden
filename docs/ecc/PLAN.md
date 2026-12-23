@@ -16,3 +16,6 @@ Measure a short gameplay sample and compare concurrent frames. Test walking spee
 
 ## Cast and score
 Test all directions, animation frames, sprite dimensions and new audio cues. Check the cast in the actual game at desktop and touch sizes and verify the exported audio and live gameplay.
+
+## Opening level revision
+Test a deeper hidden gate, more visible enemies, mid-step reversal and bomb positioning. Check both builds with a full opening run and verify published files. Keep new sprites, level and music independent.

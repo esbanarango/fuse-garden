@@ -5,7 +5,9 @@ function ticks(g, n) {
   while (n--) step(g);
 }
 test("bomb blocks return and a blast reveals a locked exit", () => {
+  // Isolate lock behavior by moving the gate to the first brick for this fixture.
   const g = game();
+  g.exit = tile(4, 1);
   move(g, 1);
   ticks(g, 14);
   plant(g);
@@ -29,7 +31,7 @@ test("bomb blocks return and a blast reveals a locked exit", () => {
   }
   assert.equal(g.pos, g.exit);
   assert.equal(g.level, 1);
-  assert.equal(g.enemies.length, 3);
+  assert.equal(g.enemies.length, 6);
 });
 test("every plot requires both objectives in either order, then entering the exit", () => {
   for (let level = 1; level <= 6; level++)
@@ -74,7 +76,7 @@ test("losing a life restores the cover and enemies", () => {
   g.time = 1;
   step(g);
   assert(g.blocks.has(g.exit));
-  assert.equal(g.enemies.length, 3);
+  assert.equal(g.enemies.length, 6);
 });
 test("walls stop fire and adjacent bombs chain", () => {
   const g = game();

@@ -13,16 +13,16 @@ function check(rows, height) {
 test("the gardener has four facings and alternating strides", () => {
   const frames = new Set();
   for (const dir of directions)
-    for (const phase of [0, 1, 2]) frames.add(check(hero(dir, phase), 16));
+    for (const phase of [0, 1, 2]) frames.add(check(hero(dir, phase), 13));
   assert.equal(frames.size, 12);
   assert.deepEqual(hero(0, 0), hero(W, 0));
 });
 test("every pest has a distinct silhouette and animation", () => {
   const shapes = new Set();
-  for (const kind of ["bug", "hunter", "runner", "moth"]) {
+  for (const kind of ["bug", "hunter", "runner", "moth", "pod"]) {
     const a = check(pest(kind, 0), 12);
     assert.notEqual(a, check(pest(kind, 1), 12));
     shapes.add(a.replace(/[^.]/g, "#"));
   }
-  assert.equal(shapes.size, 4);
+  assert.equal(shapes.size, 5);
 });

@@ -71,33 +71,37 @@ try {
         c.height,
         ...c.getContext("2d").getImageData(0, 0, 1, 1).data,
       ]),
-    [360, 300, 168, 168, 168, 255],
+    [360, 348, 168, 168, 168, 255],
   );
-  await checkGoal("Enemies: 3 · Exit hidden");
+  await checkGoal("Enemies: 6 · Exit hidden");
   await play("bld........urrr");
-  await checkGoal("Enemies: 3 · Exit locked");
+  await checkGoal("Enemies: 6 · Exit hidden");
   assert.equal(await page.locator("#level").textContent(), "01");
   // Break through the center row, then trap the hunter below it.
   await play("lddddbuul.......rddbuul.......");
-  await checkGoal("Enemies: 2 · Exit locked");
-  // Time the blast for the red patrol's return, then walk back to the gate.
+  await checkGoal("Enemies: 4 · Exit hidden");
+  // Catch the red patrol, then the second pod in the lingering flames.
   await play("rddrrrr............blll.......");
-  await checkGoal("Enemies: 1 · Exit locked");
+  await checkGoal("Enemies: 2 · Exit hidden");
   // Blast the teal remote, collect it and cross the viewport boundary.
-  await play("rrrrblll.......rrrrrrrrrrrr");
+  await play("rrrr....blll.......rrrrrrrrrrrr");
   assert.match(await page.locator("#tools").textContent(), /Remote/);
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
-      const pixels = c.getContext("2d").getImageData(80, 282, 200, 1).data;
-      for (let i = 0; i < 200; i++) if (pixels[i * 4] === 69) return i;
+      const pixels = c.getContext("2d").getImageData(64, 330, 232, 1).data;
+      for (let i = 0; i < 232; i++) if (pixels[i * 4] === 69) return i;
       return -1;
     });
   assert.equal(await radarStart(), 80);
   await play("blll..");
   assert.equal(await page.locator("#fire").isEnabled(), true);
   await play("x..");
+  await checkGoal("Enemies: 1 · Exit hidden");
+  await play("rrrrblllx..rrrrrrblll..x..");
+  await checkGoal("Enemies: 0 · Exit hidden");
+  await play("rrrrrblllx..");
   await checkGoal("Exit open!");
-  await play("llllllllllluuuur");
+  await play("rrrrr.");
   assert.equal(await radarStart(), 0);
   await checkGoal("Bonus · Invincible · 8 left");
   await play("b");
@@ -106,7 +110,7 @@ try {
   assert.equal(await page.locator("#fire").isEnabled(), false);
   assert.equal(await page.locator("#lives").textContent(), "♥♥♥");
   await page.clock.runFor(20000);
-  await checkGoal("Enemies: 4 · Exit hidden");
+  await checkGoal("Enemies: 7 · Exit hidden");
   await page.clock.resume();
   const press = async (key) => {
     await page.keyboard.press(key);

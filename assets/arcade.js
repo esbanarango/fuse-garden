@@ -63,7 +63,10 @@ export function mount(root) {
       queued = g.cool ? key : 0;
       const before = g.pos;
       move(g, key);
-      if (g.pos !== before) footstep();
+      if (g.pos !== before) {
+        queued = 0;
+        footstep();
+      }
     }
   }
   const keys = {
@@ -154,7 +157,7 @@ export function mount(root) {
       g.status === "Play"
         ? g.bonus
           ? "bonus"
-          : exitState(g) === "open"
+          : g.enemies.length === 0
             ? "gate"
             : "music"
         : null,
