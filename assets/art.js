@@ -1,6 +1,6 @@
 import { exitState, camera, W, H, directions, size, view } from "./game.js";
-const ink = "#080820",
-  cream = "#fffce5",
+const ink = "#080810",
+  cream = "#ffffff",
   gold = "#ffce31",
   coral = "#ff5038";
 const sprites = {
@@ -137,6 +137,18 @@ const logo = {
   N: [17, 25, 29, 31, 23, 19, 17],
 };
 const font = {
+  0: "69999996",
+  1: "26e22227",
+  2: "6991248f",
+  3: "e1161196",
+  4: "13599f11",
+  5: "f88e1196",
+  6: "688e9996",
+  7: "f1122444",
+  8: "69969996",
+  9: "69971116",
+  T: "f6666666",
+  H: "999f9999",
   F: "f888e888",
   U: "99999996",
   S: "7888611e",
@@ -156,12 +168,14 @@ const font = {
   " ": "00000000",
 };
 export function painter(canvas) {
+  canvas.width = 360;
+  canvas.height = 300;
   const c = canvas.getContext("2d");
   function rect(x, y, w, h, color) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   }
-  function sprite(key, x, y, s = 2, alt = false, stride = 0) {
+  function sprite(key, x, y, s = 2, alt = false, stride = 0, facing = 0) {
     const colors = {
       k: ink,
       y: gold,
@@ -174,6 +188,11 @@ export function painter(canvas) {
     };
     sprites[key].forEach((row, j) =>
       [...row].forEach((v, i) => {
+        if (key === "gardener" && j === 7) {
+          if (facing === -W) v = ".kbbbbbbbk."[i];
+          if (Math.abs(facing) === 1)
+            v = ".kbbwwwkwk."[facing === 1 ? i : 10 - i];
+        }
         if (v === ".") return;
         const foot = j === sprites[key].length - 1 && stride;
         const dx = foot ? (i < 5 ? -1 : 1) * stride : 0;
@@ -233,17 +252,43 @@ export function painter(canvas) {
     rect(x - size, y, size * 2 + 2, 2, color);
     rect(x, y - size, 2, size * 2 + 2, color);
   }
+  const gray = "#a8a8a8",
+    shadow = "#535353";
   function brick(x, y) {
-    rect(x, y, 24, 24, "#481c34");
-    for (let j = 0; j < 3; j++) {
-      const top = y + j * 8;
-      rect(x, top, 23, 7, "#cb4726");
-      rect(x, top, 23, 2, "#ff9961");
-      rect(x, top + 6, 23, 1, "#892930");
-      const cut = x + (j % 2 ? 5 : 16);
-      rect(cut, top, 2, 7, "#531931");
-      rect(cut + 2, top, 1, 5, "#ff9961");
+    rect(x, y, 24, 24, ink);
+    for (let row = 0; row < 3; row++) {
+      const top = y + 8 * row;
+      const seam = row === 1 ? 6 : 18;
+      rect(x, top, 24, 7, gray);
+      rect(x, top, 24, 1, cream);
+      rect(x, top + 5, 24, 2, shadow);
+      rect(x + seam - 2, top, 2, 7, ink);
+      rect(x + seam, top, 1, 5, cream);
     }
+  }
+  function hud(g) {
+    rect(0, 0, 360, 36, gray);
+    function label(x, text, color = cream) {
+      for (const [off, tint] of [
+        [2, ink],
+        [0, color],
+      ]) {
+        for (const [i, ch] of [...text].entries())
+          for (const [j, bits] of [...font[ch]].entries())
+            for (let k = 0; k < 4; k++)
+              if (parseInt(bits, 16) & (8 >> k))
+                rect(x + 11 * i + 2 * k + off, 9 + 2 * j + off, 2, 2, tint);
+      }
+    }
+    const time = Math.ceil(g.time / 50);
+    label(
+      10,
+      "TIME " + String(time).padStart(3, "0"),
+      time <= 10 ? gold : cream,
+    );
+    label(121, String(g.score).padStart(6, "0"));
+    label(209, g.bonus ? "BONUS" : "P " + String(g.level).padStart(2, "0"));
+    label(280, "LIFE " + g.lives);
   }
   function title(t) {
     rect(0, 0, 360, 264, ink);
@@ -270,7 +315,7 @@ export function painter(canvas) {
       rect(x, bush, 4, 240 - bush, "#005449");
       rect(x, bush, 4, 4, "#2dab51");
     }
-    lettering("FUSE", 17, 9, [
+    lettering("FUSE", -12, 10, [
       cream,
       "#ffe477",
       gold,
@@ -279,7 +324,7 @@ export function painter(canvas) {
       coral,
       "#ec3038",
     ]);
-    lettering("GARDEN", 95, 7, [
+    lettering("GARDEN", 80, 8, [
       cream,
       cream,
       "#d9faff",
@@ -289,7 +334,7 @@ export function painter(canvas) {
       "#4570ed",
     ]);
     for (const x of [34, 324])
-      spark(x, 58, Math.floor(t / 220) % 2 ? 4 : 6, gold);
+      spark(x, 25, Math.floor(t / 220) % 2 ? 4 : 6, gold);
     for (let x = 0; x < 360; x += 24) brick(x, 240);
     rect(0, 236, 360, 4, "#85ea65");
     for (const x of [5, 34, 300, 331]) sprite("bud", x, 215);
@@ -300,11 +345,11 @@ export function painter(canvas) {
   }
   function stone(x, y) {
     rect(x, y, 24, 24, ink);
-    rect(x, y, 22, 22, "#56608a");
-    rect(x, y, 20, 19, "#e2edff");
-    rect(x + 3, y + 3, 17, 16, "#939fc5");
-    rect(x + 6, y + 6, 11, 10, "#bfc7e4");
-    rect(x + 7, y + 7, 5, 2, "#e2edff");
+    rect(x, y, 23, 21, shadow);
+    rect(x, y, 21, 19, cream);
+    rect(x + 2, y + 2, 19, 17, gray);
+    rect(x + 1, y + 1, 1, 1, gray);
+    rect(x + 21, y + 19, 1, 1, gray);
   }
   const itemColors = {
     range: coral,
@@ -353,22 +398,18 @@ export function painter(canvas) {
   function board(g, t) {
     const left = camera(g);
     c.save();
-    c.translate(-left, 0);
+    hud(g);
+    c.translate(-left, 36);
     for (let p = 0; p < W * H; p++) {
       const x = (p % W) * 24,
         y = Math.floor(p / W) * 24;
       if (x + size <= left || x >= left + view * size) continue;
-      rect(x, y, 24, 24, g.bonus ? "#2948a4" : "#30ad4e");
+      rect(x, y, 24, 24, g.bonus ? "#2948a4" : "#478800");
       if (g.walls.has(p)) stone(x, y);
       else if (g.blocks.has(p)) brick(x, y);
       else {
         if (g.bonus) {
           if (p % 3 === 0) spark(x + 11, y + 11, 1, "#5773db");
-        } else if (g.walls.has(p - W) || g.blocks.has(p - W))
-          rect(x, y, 24, 3, "#13814a");
-        if (!g.bonus && p % 3 === 0) {
-          rect(x + 4, y + 9, 2, 3, "#169445");
-          rect(x + 7, y + 7, 2, 4, "#169445");
         }
       }
       if (p === g.exit && exitState(g) !== "hidden") {
@@ -417,6 +458,7 @@ export function painter(canvas) {
       2,
       false,
       g.cool > 3 ? 1 : 0,
+      g.dir,
     );
     if (g.shield || g.grace || g.bonus) {
       const x = (g.pos % W) * 24 - (g.dir % W) * offset;
@@ -426,11 +468,21 @@ export function painter(canvas) {
           for (const j of [0, 21]) rect(x + i, y + j, 3, 3, "#8ffaff");
     }
     c.restore();
+    c.save();
+    c.translate(0, 36);
     radar(g, left);
     if (g.status !== "Play") {
       rect(0, 0, 360, 264, "#191936b8");
       word(g.status.toUpperCase(), 92, 6, gold);
     }
+    c.restore();
   }
-  return (g, t) => (g.status === "Title" ? title(t) : board(g, t));
+  return (g, t) => {
+    if (g.status !== "Title") return board(g, t);
+    c.save();
+    rect(0, 0, 360, 300, ink);
+    c.translate(0, 36);
+    title(t);
+    c.restore();
+  };
 }

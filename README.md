@@ -59,6 +59,8 @@ The deployment branch is `gh-pages`. Select **Settings → Pages → Deploy from
 
 ## Picture and sound
 
-The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a faster variation when the exit opens. M or the sound button mutes both music and effects.
+The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a separate faster melody when the exit opens. M or the sound button mutes both music and effects.
 
 Reference research included [NESdev's APU basics](https://www.nesdev.org/wiki/APU_basics), [the 1985 soundtrack cue listing](https://www.youtube.com/watch?v=yUkdlD4E5Hk) and [the NES gameplay description](https://www.gamesdatabase.org/game/nintendo-nes/bomberman.aspx). Fuse Garden uses original compositions and synthesized cues, with no imported recordings or sprite sheets.
+
+Gameplay screenshots in [AIPT](https://aiptcomics.com/2020/02/25/retro-review-bomberman-nes/) and [The Game Hoard](https://thegamehoard.com/2021/02/26/bomberman-nes/) informed the flat green field, grayscale masonry and in-frame bitmap counters. The game uses a 4:3 display with a 36-pixel status area above the board. The P counter shows the plot number. The timer turns gold for the last ten seconds.

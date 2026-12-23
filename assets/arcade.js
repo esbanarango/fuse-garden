@@ -55,7 +55,9 @@ export function mount(root) {
     if (typeof key === "number") {
       held = key;
       queued = g.cool ? key : 0;
+      const before = g.pos;
       move(g, key);
+      if (g.pos !== before) footstep();
     }
   }
   const keys = {
@@ -106,8 +108,11 @@ export function mount(root) {
     fire: "x",
   }))
     on($(id), "click", () => action(key));
+  function footstep() {
+    audio.cue(g.pos % 2 ? "step" : "stride");
+  }
   function tick() {
-    const { level, lives, score, status, bonus } = g,
+    const { level, lives, score, status, bonus, pos } = g,
       gate = exitState(g),
       n = g.bombs.length;
     step(g, queued || held);
@@ -120,6 +125,7 @@ export function mount(root) {
       audio.cue("clear");
     } else if (status !== g.status && g.status === "In bloom") audio.cue("win");
     else {
+      if (pos !== g.pos) footstep();
       if (g.bombs.length < n) audio.cue("blast");
       if (gate !== exitState(g)) audio.cue("bloom");
       else if (g.score > score && g.bombs.length === n) audio.cue("item");

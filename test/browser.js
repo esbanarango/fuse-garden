@@ -63,6 +63,16 @@ try {
   const checkGoal = async (text) =>
     assert.equal(await page.locator("#goal").textContent(), text);
   await play("r");
+  assert.deepEqual(
+    await page
+      .locator("canvas")
+      .evaluate((c) => [
+        c.width,
+        c.height,
+        ...c.getContext("2d").getImageData(0, 0, 1, 1).data,
+      ]),
+    [360, 300, 168, 168, 168, 255],
+  );
   await checkGoal("Enemies: 3 · Exit hidden");
   await play("bld.........urrr");
   await checkGoal("Enemies: 3 · Exit locked");
@@ -78,7 +88,7 @@ try {
   assert.match(await page.locator("#tools").textContent(), /Remote/);
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
-      const pixels = c.getContext("2d").getImageData(80, 246, 200, 1).data;
+      const pixels = c.getContext("2d").getImageData(80, 282, 200, 1).data;
       for (let i = 0; i < 200; i++) if (pixels[i * 4] === 69) return i;
       return -1;
     });

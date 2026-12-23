@@ -10,8 +10,16 @@ const bars = [
   [41, 81, 84, 81, 77, 76, 74, 72, 69],
   [43, 71, 74, 79, 81, 83, 86, 79, 0],
 ];
+const gateBars = [
+  [45, 81, 0, 76, 79, 81, 84, 83, 0],
+  [41, 81, 0, 77, 72, 76, 77, 79, 0],
+  [43, 79, 83, 86, 0, 83, 79, 74, 76],
+  [40, 80, 83, 88, 0, 86, 83, 80, 0],
+];
 const cues = {
   start: [0.085, 60, 67, 76, 79, 84],
+  step: [0.026, 68, 56],
+  stride: [0.026, 72, 60],
   plant: [0.045, 59, 47, 38],
   blast: [0.048, 45, 39, 32, 30, 28, 25, 23],
   bloom: [0.07, 76, 84, 88, 91],
@@ -23,17 +31,27 @@ const cues = {
 };
 function wave(phase, shape) {
   if (shape === "bass") return Math.floor(Math.abs(phase - 0.5) * 32) / 8 - 1;
+  if (shape === "thin") return phase < 0.125 ? 1 : -1 / 7;
   if (shape === "lead") return phase < 0.25 ? 1 : -1 / 3;
   return phase < 0.5 ? 1 : -1;
 }
 function compose(data, gate, bonus) {
   const beat = bonus ? 0.0875 : gate ? 0.1 : 0.125;
   for (let i = 0; i < 128; i++) {
-    const [root, ...notes] =
-      bars[bonus ? (Math.floor(i / 16) * 3 + 2) % 8 : Math.floor(i / 16)];
+    const [root, ...notes] = gate
+      ? gateBars[Math.floor(i / 16) % 4]
+      : bars[bonus ? (Math.floor(i / 16) * 3 + 2) % 8 : Math.floor(i / 16)];
     const time = i * beat;
     const lead = notes[Math.floor((i % 16) / 2) ^ (bonus ? 3 : 0)];
-    if (i % 2 === 0 && lead) note(data, time, lead, beat * 1.64, 0.18, "lead");
+    if (i % 2 === 0 && lead)
+      note(
+        data,
+        time,
+        lead,
+        beat * (i % 8 === 0 ? 1.8 : 1.25),
+        0.21,
+        gate || i % 8 === 6 ? "thin" : "lead",
+      );
     if (i % 4 === 3 || (gate && i % 4 === 1))
       note(
         data,
@@ -64,21 +82,26 @@ function compose(data, gate, bonus) {
 }
 function note(data, start, pitch, duration, volume, shape) {
   const length = Math.round(rate * duration);
-  const frequency = 440 * 2 ** ((pitch - 69) / 12);
+  // Oscillator periods are integer divisions of the NTSC CPU clock.
+  const clock = 1789773 / (shape === "bass" ? 32 : 16);
+  const target = 440 * 2 ** ((pitch - 69) / 12);
+  const frequency = clock / Math.round(clock / target);
   for (let i = 0; i < length; i++) {
-    const env =
-      Math.min(1, i / 32, (length - i - 1) / 128) * (1 - (0.48 * i) / length);
+    const frame = Math.floor((60 * i) / rate);
+    const level = shape === "bass" ? 15 : Math.max(4, 15 - frame);
+    const env = (level / 15) * Math.min(1, i / 12, (length - i - 1) / 40);
     data[Math.round(start * rate) + i] +=
       volume * env * wave(((i * frequency) / rate) % 1, shape);
   }
 }
 function noise(data, start, duration, volume, period) {
-  let seed = 171,
+  let seed = 1,
     sample = 0;
   const n = Math.round(duration * rate);
   for (let i = 0; i < n; i++) {
     if (i % period === 0) {
-      seed = (seed * 16807) % 2147483647;
+      const feedback = (seed ^ (seed >> 1)) & 1;
+      seed = (seed >> 1) | (feedback << 14);
       sample = seed % 2 ? 1 : -1;
     }
     data[Math.round(start * rate) + i] +=
@@ -94,6 +117,7 @@ export function render(name) {
     compose(data, gate, name === "bonus");
     return data;
   }
+  const foot = name === "step" || name === "stride";
   const [duration, ...notes] = cues[name];
   const data = new Float32Array(Math.round(rate * duration * notes.length));
   notes.forEach((p, i) => {
@@ -103,11 +127,14 @@ export function render(name) {
         i * duration,
         p,
         duration * 0.92,
-        0.24,
-        name === "blast" ? "bass" : "pulse",
+        foot ? 0.115 : 0.24,
+        name === "blast" || foot ? "bass" : "pulse",
       );
   });
-  if (name === "blast") noise(data, 0, data.length / rate, 0.46, 6);
+  if (name === "blast") {
+    noise(data, 0, 0.064, 0.31, 2);
+    noise(data, 0.022, 0.31, 0.38, 9);
+  }
   return data;
 }
 

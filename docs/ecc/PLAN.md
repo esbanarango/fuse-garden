@@ -7,3 +7,6 @@
 
 ## Scrolling campaign
 Test camera bounds, remote fuse and chain behavior, pickup effects, new enemies, and the transitions into and out of bonus rounds. Replay the first plot, remote pickup, scroll and bonus through real inputs on both builds. Check the deployed version after publishing.
+
+## Picture and sound
+Verify the in-frame timer, camera strip and movement sounds. Check readability on mobile, play through a bonus transition and compare both builds with the published files.
