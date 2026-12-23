@@ -34,7 +34,7 @@ test("remote waits, fires in order and still chains", () => {
   plant(g);
   detonate(g);
   step(g);
-  assert.equal(g.bombs[0].time, 99);
+  assert.equal(g.bombs[0].time, 134);
   g.bombs = [];
   take(g, "remote");
   take(g, "capacity");
@@ -42,7 +42,7 @@ test("remote waits, fires in order and still chains", () => {
   g.pos = tile(3, 3);
   plant(g);
   g.pos = tile(2, 2);
-  tick(g, 130);
+  tick(g, 150);
   assert.equal(g.bombs.length, 2);
   detonate(g);
   step(g);
@@ -59,7 +59,7 @@ test("boots speed movement, shield absorbs a hit and covers lingering flames", (
   const g = game();
   take(g, "speed");
   move(g, 1);
-  assert(g.cool < 7);
+  assert(g.cool === 10);
   take(g, "shield");
   g.fire.set(g.pos, 18);
   tick(g, 20);
@@ -131,4 +131,45 @@ test("runners move first and moths can cross a brick that blocks a hunter", () =
   tick(g, 19);
   assert.equal(g.enemies[1].pos, tile(2, 1));
   assert.notEqual(g.enemies[2].pos, tile(2, 1));
+});
+test("walking takes 280ms and beetles traverse the corridor between decisions", () => {
+  const g = game(),
+    e = g.enemies[0];
+  move(g, 1);
+  assert.equal(g.cool, 14);
+  tick(g, 20);
+  assert(e.dx < 0 && e.dx > -12);
+  const x = e.dx;
+  g.status = "Paused";
+  step(g);
+  assert.equal(e.dx, x);
+  g.status = "Play";
+  tick(g, 8);
+  assert(e.dx > 0 && e.dx <= 12);
+  g.fire.set(e.pos, 5);
+  step(g);
+  assert.equal(g.pops.length, 1);
+  tick(g, 25);
+  assert.equal(g.pops.length, 0);
+});
+test("contact follows the visible crossing, with no hit at the start of a move", () => {
+  const g = game();
+  g.enemies = [{ kind: "bug", pos: tile(2, 1), dir: 1 }];
+  move(g, 1);
+  tick(g, 4);
+  assert.equal(g.lives, 3);
+  tick(g, 3);
+  assert.equal(g.lives, 2);
+});
+test("a newly planted bomb turns a beetle back before it crosses", () => {
+  const g = game(),
+    e = g.enemies[0];
+  tick(g, 20);
+  const start = e.pos;
+  g.bombs.push({ pos: start - 1, time: null });
+  tick(g, 8);
+  assert.equal(e.pos, start);
+  assert(e.dx < 0);
+  tick(g, 12);
+  assert.equal(e.dx, 0);
 });

@@ -20,6 +20,7 @@ const cues = {
   start: [0.085, 60, 67, 76, 79, 84],
   step: [0.026, 68, 56],
   stride: [0.026, 72, 60],
+  pop: [0.045, 64, 76, 83, 88],
   plant: [0.045, 59, 47, 38],
   blast: [0.048, 45, 39, 32, 30, 28, 25, 23],
   bloom: [0.07, 76, 84, 88, 91],
@@ -49,7 +50,7 @@ function compose(data, gate, bonus) {
         time,
         lead,
         beat * (i % 8 === 0 ? 1.8 : 1.25),
-        0.21,
+        0.235,
         gate || i % 8 === 6 ? "thin" : "lead",
       );
     if (i % 4 === 3 || (gate && i % 4 === 1))
@@ -58,7 +59,7 @@ function compose(data, gate, bonus) {
         time,
         root + 12 + [0, 7, 12, 7][Math.floor(i / 4) % 4],
         beat * 0.68,
-        0.055,
+        0.085,
         "pulse",
       );
     if (i % 2 === 0)
@@ -66,16 +67,16 @@ function compose(data, gate, bonus) {
         data,
         time,
         root - 12 + [0, 12, 7, 12][(i / 2) % 4],
-        beat * 1.75,
-        0.19,
+        beat * 1.43,
+        0.115,
         "bass",
       );
-    if (i % 4 === 0 || i % 4 === 2)
+    if (i % 4 === 0)
       noise(
         data,
         time,
         i % 8 === 4 ? 0.085 : 0.032,
-        i % 8 === 4 ? 0.105 : 0.055,
+        i % 8 === 4 ? 0.075 : 0.035,
         3,
       );
   }
@@ -115,6 +116,9 @@ export function render(name) {
       rate * (name === "bonus" ? 11.2 : gate ? 12.8 : 16),
     );
     compose(data, gate, name === "bonus");
+    // Roll off the hard upper harmonics and leave air between phrases.
+    for (let i = 1; i < data.length; i++)
+      data[i] = 0.46 * data[i] + 0.54 * data[i - 1];
     return data;
   }
   const foot = name === "step" || name === "stride";
@@ -139,7 +143,7 @@ export function render(name) {
 }
 
 export function soundChip() {
-  let context, master, track, theme;
+  let context, master, track, theme, musicGain;
   const buffers = new Map();
   function play(name, loop = false) {
     if (!context) return;
@@ -153,7 +157,20 @@ export function soundChip() {
     source.buffer = buffers.get(name);
     source.loop = loop;
     const volume = context.createGain();
-    volume.gain.value = loop ? 0.44 : 0.76;
+    volume.gain.value = loop ? 0.48 : 0.72;
+    if (loop) musicGain = volume.gain;
+    else if (
+      musicGain &&
+      ["death", "clear", "blast", "pop", "bloom"].includes(name)
+    ) {
+      const now = context.currentTime;
+      musicGain.cancelScheduledValues(now);
+      musicGain.setValueAtTime(
+        name === "death" || name === "clear" ? 0 : 0.14,
+        now,
+      );
+      musicGain.setValueAtTime(0.48, now + source.buffer.duration);
+    }
     source.connect(volume).connect(master);
     source.start();
     return source;

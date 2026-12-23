@@ -9,8 +9,12 @@ export function mount(root) {
   const events = new AbortController();
   const on = (target, name, fn) =>
     target.addEventListener(name, fn, { signal: events.signal });
+  const held = new Map();
+  function stopMoving() {
+    held.clear();
+    queued = 0;
+  }
   let g = game(),
-    held = 0,
     queued = 0,
     muted = false,
     audio = soundChip(),
@@ -18,7 +22,7 @@ export function mount(root) {
     prev = performance.now(),
     lag = 0;
   g.status = "Title";
-  function action(key) {
+  function action(key, source) {
     audio.unlock();
     if (key === "m") {
       muted = !muted;
@@ -28,12 +32,12 @@ export function mount(root) {
     if (key === "r") {
       g = game();
       g.status = "Title";
-      held = queued = 0;
+      stopMoving();
       return;
     }
     if (key === "p" && g.status === "Play") {
       g.status = "Paused";
-      held = queued = 0;
+      stopMoving();
       return;
     }
     if (
@@ -53,7 +57,7 @@ export function mount(root) {
       if (g.bombs.length > n) audio.cue("plant");
     }
     if (typeof key === "number") {
-      held = key;
+      held.set(source, key);
       queued = g.cool ? key : 0;
       const before = g.pos;
       move(g, key);
@@ -79,24 +83,24 @@ export function mount(root) {
     ) {
       if (e.key === "Enter" && e.target.matches("button:focus-visible")) return;
       e.preventDefault();
-      if (!e.repeat) action(key);
+      if (!e.repeat) action(key, e.key);
     }
   });
   on(window, "keyup", (e) => {
-    if (keys[e.key] === held) held = 0;
+    held.delete(e.key);
   });
   on(window, "blur", () => {
-    held = queued = 0;
+    stopMoving();
     if (g.status === "Play") g.status = "Paused";
     audio.music(null);
   });
   for (const btn of root.querySelectorAll("[data-d]")) {
     on(btn, "pointerdown", (e) => {
       btn.setPointerCapture(e.pointerId);
-      action(keys[btn.dataset.d]);
+      action(keys[btn.dataset.d], e.pointerId);
     });
-    on(btn, "lostpointercapture", () => {
-      if (held === keys[btn.dataset.d]) held = 0;
+    on(btn, "lostpointercapture", (e) => {
+      held.delete(e.pointerId);
     });
   }
   for (const [id, key] of Object.entries({
@@ -112,22 +116,24 @@ export function mount(root) {
     audio.cue(g.pos % 2 ? "step" : "stride");
   }
   function tick() {
+    const previousCount = g.enemies.length;
     const { level, lives, score, status, bonus, pos } = g,
       gate = exitState(g),
       n = g.bombs.length;
-    step(g, queued || held);
+    step(g, queued || [...held.values()].at(-1));
     if (g.cool === 0 || g.cool === g.stride) queued = 0;
     if (g.lives < lives) {
-      held = queued = 0;
+      stopMoving();
       audio.cue(g.lives ? "death" : "over");
     } else if (g.level !== level || g.bonus !== bonus) {
-      held = queued = 0;
+      stopMoving();
       audio.cue("clear");
     } else if (status !== g.status && g.status === "In bloom") audio.cue("win");
     else {
       if (pos !== g.pos) footstep();
       if (g.bombs.length < n) audio.cue("blast");
       if (gate !== exitState(g)) audio.cue("bloom");
+      else if (g.enemies.length < previousCount) audio.cue("pop");
       else if (g.score > score && g.bombs.length === n) audio.cue("item");
     }
   }

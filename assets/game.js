@@ -95,6 +95,8 @@ export function game(level = 1, bonus = false) {
     enemies,
     items: new Map(),
     fire: new Map(),
+    pops: [],
+    rubble: [],
     bombs: [],
     pos: tile(1, 1),
     dir: 0,
@@ -109,7 +111,7 @@ export function game(level = 1, bonus = false) {
     score: 0,
     status: "Play",
     cool: 0,
-    stride: 7,
+    stride: 14,
     age: 0,
   };
 }
@@ -141,12 +143,12 @@ export function move(g, d) {
     return;
   g.dir = d;
   g.pos += d;
-  g.stride = g.speed ? 5 : 7;
+  g.stride = g.speed ? 10 : 14;
   g.cool = g.stride;
 }
 export function plant(g) {
   if (g.status === "Play" && g.bombs.length < g.capacity && open(g, g.pos))
-    g.bombs.push({ pos: g.pos, time: g.remote ? null : 100 });
+    g.bombs.push({ pos: g.pos, time: g.remote ? null : 135 });
 }
 export function detonate(g) {
   if (g.status !== "Play" || !g.remote) return;
@@ -162,6 +164,7 @@ function blast(g, b) {
       if (g.walls.has(p)) break;
       g.fire.set(p, 18);
       if (g.blocks.delete(p)) {
+        g.rubble.push({ pos: p, age: 0 });
         g.score += 10;
         if (g.drops.has(p)) g.items.set(p, g.drops.get(p));
         break;
@@ -173,11 +176,11 @@ function blast(g, b) {
       }
     }
 }
-function patrol(g, e) {
+function chooseTurn(g, e) {
   const choices = directions.filter((d) =>
     open(g, e.pos + d, e.kind === "moth"),
   );
-  if (!choices.length) return;
+  if (!choices.length) return 0;
   const distance = (p) =>
     Math.abs((p % W) - (g.pos % W)) +
     Math.abs(Math.floor(p / W) - Math.floor(g.pos / W));
@@ -185,8 +188,28 @@ function patrol(g, e) {
     choices.sort((a, b) => distance(e.pos + a) - distance(e.pos + b));
   else if (choices.includes(e.dir)) choices.unshift(e.dir);
   else if (choices.length > 1 && choices[0] === -e.dir) choices.shift();
-  e.dir = choices[0];
-  e.pos += e.dir;
+  return choices[0];
+}
+// Plan at tile centers, transfer occupancy at the boundary halfway through a stride.
+function patrol(g, e) {
+  const period =
+    e.kind === "runner" ? 14 : e.kind === "moth" ? 33 : 29 - g.level * 2;
+  const half = Math.floor(period / 2);
+  const phase = (g.age + half) % period;
+  if (phase === 0) e.next = chooseTurn(g, e);
+  if (!e.next) return;
+  if (phase === half) {
+    if (open(g, e.pos + e.next, e.kind === "moth")) {
+      e.dir = e.next;
+      e.pos += e.dir;
+    } else e.next = -e.next;
+  }
+  const fraction =
+    phase < half ? phase / half : (phase - period) / (period - half);
+  const offset = Math.round((fraction * size) / 2);
+  e.dx = (e.next % W) * offset;
+  e.dy = Math.trunc(e.next / W) * offset;
+  if (phase === period - 1) e.dx = e.dy = 0;
 }
 function transition(g, death = false) {
   const { lives, score, capacity, range, level, speed, remote, shield } = g;
@@ -205,14 +228,21 @@ function transition(g, death = false) {
 function burn(g) {
   g.enemies = g.enemies.filter((e) => {
     if (!g.fire.has(e.pos)) return true;
+    g.pops.push({ pos: e.pos, age: 0 });
     g.score += g.bonus ? 300 : 100;
     return false;
   });
 }
 function hurt(g) {
   if (g.bonus || g.grace) return false;
-  if (!g.fire.has(g.pos) && !g.enemies.some((e) => e.pos === g.pos))
-    return false;
+  const progress = g.cool / g.stride;
+  const x = ((g.pos % W) - (g.dir % W) * progress) * size;
+  const y = (Math.floor(g.pos / W) - Math.trunc(g.dir / W) * progress) * size;
+  const touches = (e) =>
+    Math.abs((e.pos % W) * size + (e.dx || 0) - x) < 15 &&
+    Math.abs(Math.floor(e.pos / W) * size + (e.dy || 0) - y) < 15;
+  const center = g.cool > g.stride / 2 ? g.pos - g.dir : g.pos;
+  if (!g.fire.has(center) && !g.enemies.some(touches)) return false;
   if (!g.shield) return true;
   g.shield = false;
   g.grace = 75;
@@ -222,7 +252,7 @@ function finish(g) {
   if (g.bonus) {
     if (!g.enemies.length) g.lives++;
     if (!g.enemies.length || !g.time) transition(g);
-  } else if (g.pos === g.exit && exitState(g) === "open") {
+  } else if (!g.cool && g.pos === g.exit && exitState(g) === "open") {
     g.score += Math.ceil(g.time / 50) * 5;
     if (g.level === 6) g.status = "In bloom";
     else transition(g);
@@ -231,6 +261,8 @@ function finish(g) {
 export function step(g, d) {
   if (g.status !== "Play") return;
   g.age++;
+  g.pops = g.pops.filter((p) => ++p.age < 23);
+  g.rubble = g.rubble.filter((p) => ++p.age < 16);
   g.time--;
   g.grace = Math.max(0, g.grace - 1);
   g.cool = Math.max(0, g.cool - 1);
@@ -241,11 +273,7 @@ export function step(g, d) {
     if (b.time !== null && --b.time <= 0 && g.bombs.includes(b)) blast(g, b);
   burn(g);
   if ((!g.time && !g.bonus) || hurt(g)) return transition(g, true);
-  for (const e of g.enemies) {
-    const period =
-      e.kind === "runner" ? 14 : e.kind === "moth" ? 33 : 29 - g.level * 2;
-    if (g.age % period === 0) patrol(g, e);
-  }
+  for (const e of g.enemies) patrol(g, e);
   burn(g);
   if (hurt(g)) return transition(g, true);
   const item = g.items.get(g.pos);

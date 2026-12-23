@@ -7,25 +7,25 @@ function ticks(g, n) {
 test("bomb blocks return and a blast reveals a locked exit", () => {
   const g = game();
   move(g, 1);
-  ticks(g, 8);
+  ticks(g, 14);
   plant(g);
   plant(g);
   assert.equal(g.bombs.length, 1);
   move(g, -1);
-  ticks(g, 8);
+  ticks(g, 14);
   move(g, 1);
   assert.equal(g.pos, tile(1, 1));
   move(g, W);
-  ticks(g, 91);
+  ticks(g, 120);
   assert(g.blocks.has(g.exit));
   step(g);
   assert(!g.blocks.has(g.exit));
   ticks(g, 20);
   move(g, -W);
-  ticks(g, 8);
+  ticks(g, 14);
   for (let i = 0; i < 3; i++) {
     move(g, 1);
-    ticks(g, 8);
+    ticks(g, 14);
   }
   assert.equal(g.pos, g.exit);
   assert.equal(g.level, 1);
@@ -87,7 +87,7 @@ test("walls stop fire and adjacent bombs chain", () => {
   g.pos = tile(2, 3);
   g.walls.add(tile(2, 2));
   g.blocks.add(tile(4, 1));
-  ticks(g, 100);
+  ticks(g, 135);
   assert.equal(g.bombs.length, 0);
   assert(!g.blocks.has(tile(4, 1)));
   assert(!g.fire.has(tile(5, 1)));
@@ -102,7 +102,7 @@ test("timeout, contact and self blast end run", () => {
   step(g);
   assert.equal(g.lives, 1);
   plant(g);
-  ticks(g, 100);
+  ticks(g, 135);
   assert.equal(g.status, "Game over");
 });
 test("upgrade types, gate lock and victory", () => {

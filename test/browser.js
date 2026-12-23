@@ -57,7 +57,7 @@ try {
   async function play(sequence) {
     for (const key of sequence) {
       if (key !== ".") await page.keyboard.press(keys[key]);
-      await page.clock.runFor(200);
+      await page.clock.runFor(300);
     }
   }
   const checkGoal = async (text) =>
@@ -74,17 +74,17 @@ try {
     [360, 300, 168, 168, 168, 255],
   );
   await checkGoal("Enemies: 3 · Exit hidden");
-  await play("bld.........urrr");
+  await play("bld........urrr");
   await checkGoal("Enemies: 3 · Exit locked");
   assert.equal(await page.locator("#level").textContent(), "01");
   // Break through the center row, then trap the hunter below it.
-  await play("lddddbuul........rddbuul........");
+  await play("lddddbuul.......rddbuul.......");
   await checkGoal("Enemies: 2 · Exit locked");
   // Time the blast for the red patrol's return, then walk back to the gate.
-  await play("rddrrrr............blll.........");
+  await play("rddrrrr............blll.......");
   await checkGoal("Enemies: 1 · Exit locked");
   // Blast the teal remote, collect it and cross the viewport boundary.
-  await play("rrrrblll........rrrrrrrrrrrr");
+  await play("rrrrblll.......rrrrrrrrrrrr");
   assert.match(await page.locator("#tools").textContent(), /Remote/);
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
@@ -93,7 +93,7 @@ try {
       return -1;
     });
   assert.equal(await radarStart(), 80);
-  await play("blll.........");
+  await play("blll..");
   assert.equal(await page.locator("#fire").isEnabled(), true);
   await play("x..");
   await checkGoal("Exit open!");

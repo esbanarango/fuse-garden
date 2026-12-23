@@ -12,6 +12,7 @@ test("music and cues have headroom, changing samples and silent endpoints", () =
     "step",
     "stride",
     "blast",
+    "pop",
     "bloom",
     "death",
     "clear",

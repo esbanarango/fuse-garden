@@ -10,3 +10,6 @@ Test camera bounds, remote fuse and chain behavior, pickup effects, new enemies,
 
 ## Picture and sound
 Verify the in-frame timer, camera strip and movement sounds. Check readability on mobile, play through a bonus transition and compare both builds with the published files.
+
+## Motion pass
+Measure a short gameplay sample and compare concurrent frames. Test walking speed, continuous enemy travel, frozen pause and blast feedback. Retest both browser entry points, new timings and the public deployment.

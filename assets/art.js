@@ -194,9 +194,12 @@ export function painter(canvas) {
             v = ".kbbwwwkwk."[facing === 1 ? i : 10 - i];
         }
         if (v === ".") return;
+        if (key === "moth" && stride && (i < 2 || i > 8)) return;
         const foot = j === sprites[key].length - 1 && stride;
+        const lift =
+          foot && key === "gardener" && i < 5 === (stride === 1) ? 1 : 0;
         const dx = foot ? (i < 5 ? -1 : 1) * stride : 0;
-        rect(x + (i + dx) * s, y + j * s, s, s, colors[v]);
+        rect(x + (i + dx) * s, y + (j - lift) * s, s, s, colors[v]);
       }),
     );
   }
@@ -395,7 +398,34 @@ export function painter(canvas) {
     for (let i = 0; i < 4; i++)
       rect(x + ((n * 3 + i * 13) % 23), y + ((n * 5 + i * 7) % 23), 2, 2, gold);
   }
-  function board(g, t) {
+  function particles(g) {
+    for (const { pos, age } of g.rubble) {
+      for (let i = 0; i < 6; i++) {
+        const x = (pos % W) * 24 + 10 + (i % 2 ? 1 : -1) * (age + i);
+        const y =
+          Math.floor(pos / W) * 24 +
+          11 +
+          Math.round((age * (age - 10 - i)) / 4);
+        rect(x, y, 4, 3, i % 3 ? gray : cream);
+      }
+    }
+    for (const { pos, age } of g.pops) {
+      const x = (pos % W) * 24 + 12,
+        y = Math.floor(pos / W) * 24 + 11;
+      for (let i = 0; i < 8; i++) {
+        const theta = (i * Math.PI) / 4,
+          r = 4 + age * 0.85;
+        spark(
+          x + r * Math.cos(theta),
+          y + r * Math.sin(theta),
+          age < 10 ? 2 : 0,
+          i % 2 ? gold : cream,
+        );
+      }
+    }
+  }
+  function board(g) {
+    const t = g.age * 20;
     const left = camera(g);
     c.save();
     hud(g);
@@ -428,8 +458,11 @@ export function painter(canvas) {
     for (const e of g.enemies)
       sprite(
         e.kind === "runner" || e.kind === "moth" ? e.kind : "bug",
-        (e.pos % W) * 24 + 1,
-        Math.floor(e.pos / W) * 24 + 3 + Math.round(Math.sin(t / 120)),
+        (e.pos % W) * 24 + 1 + (e.dx || 0),
+        Math.floor(e.pos / W) * 24 +
+          3 +
+          (e.dy || 0) +
+          (Math.floor(t / 140) % 2),
         2,
         e.kind === "hunter",
         Math.floor(t / 160) % 2 ? -1 : 0,
@@ -437,7 +470,13 @@ export function painter(canvas) {
     for (const b of g.bombs) {
       const x = (b.pos % W) * 24,
         y = Math.floor(b.pos / W) * 24;
-      sprite("bomb", x + 1, y + 2);
+      const pulse =
+        b.time !== null && Math.floor(b.time / (b.time < 36 ? 3 : 9)) % 2;
+      if (pulse) {
+        rect(x + 2, y + 10, 20, 9, ink);
+        rect(x + 6, y + 6, 12, 16, ink);
+      }
+      sprite("bomb", x + 1, y + (pulse ? 1 : 2));
       if (b.time === null) rect(x + 9, y + 12, 6, 4, "#59efff");
       else
         spark(
@@ -448,16 +487,17 @@ export function painter(canvas) {
         );
     }
     for (const [p, n] of g.fire) flame(g, p, n);
+    particles(g);
     const offset = (24 * g.cool) / g.stride;
     sprite(
       "gardener",
       (g.pos % W) * 24 + 1 - (g.dir % W || 0) * offset,
       Math.floor(g.pos / W) * 24 -
-        (g.cool % 3) -
+        (g.cool > 2 && g.cool < g.stride - 2 ? 1 : 0) -
         Math.trunc((g.dir || 0) / W) * offset,
       2,
       false,
-      g.cool > 3 ? 1 : 0,
+      g.cool > 2 && g.cool < g.stride - 2 ? (g.pos % 2 ? 1 : -1) : 0,
       g.dir,
     );
     if (g.shield || g.grace || g.bonus) {

@@ -8,7 +8,7 @@ A single-player browser arcade game. Defeat every enemy, blast the brick hiding 
 | --- | --- |
 | Enter or Start | Start, resume or replay |
 | Arrows or WASD | Move one tile or hold to run |
-| Space | Plant a bomb with a two-second fuse, or a remote bomb after collecting the teal radio |
+| Space | Plant a bomb with a 2.7-second fuse, or a remote bomb after collecting the teal radio |
 | X or Fire | Detonate the oldest remote bomb |
 | P | Pause or resume |
 | M | Toggle sound |
@@ -64,3 +64,9 @@ The night garden title, tile patterns, pixel lettering, character frames and bla
 Reference research included [NESdev's APU basics](https://www.nesdev.org/wiki/APU_basics), [the 1985 soundtrack cue listing](https://www.youtube.com/watch?v=yUkdlD4E5Hk) and [the NES gameplay description](https://www.gamesdatabase.org/game/nintendo-nes/bomberman.aspx). Fuse Garden uses original compositions and synthesized cues, with no imported recordings or sprite sheets.
 
 Gameplay screenshots in [AIPT](https://aiptcomics.com/2020/02/25/retro-review-bomberman-nes/) and [The Game Hoard](https://thegamehoard.com/2021/02/26/bomberman-nes/) informed the flat green field, grayscale masonry and in-frame bitmap counters. The game uses a 4:3 display with a 36-pixel status area above the board. The P counter shows the plot number. The timer turns gold for the last ten seconds.
+
+## Motion and audio study
+
+I compared sampled frames from [archived NES gameplay](https://archive.org/details/bomberman-nes) with a keyboard run in Chromium. The first straight walk in the attract demo (around 37–39 seconds) showed how fast the garden's old 140 ms step looked. The gardener now crosses a tile in 280 ms or 200 ms with boots. Hold a direction and tap another to turn at the next tile. Releasing the second direction returns control to the first. Enemies choose a path at tile centers and check for new bombs at the crossing. Contact uses drawn positions.
+
+The demo was silent. I compared the level and frequency balance of the first 12 seconds of the losing-lives clip with the synthesized loop. The clip includes effects and pauses, so these measurements only guided the mix. The new score leaves more space between bass notes and drops in level for explosions and enemy hits. No footage or sampled audio ships with the game.
