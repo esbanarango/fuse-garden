@@ -16,9 +16,11 @@ A single-player browser arcade game. Defeat every enemy, blast the brick hiding 
 
 Touch devices have direction, Bomb and Fire buttons. Switching windows pauses play. Each plot has one hidden exit. You can find it before or after defeating the enemies. A red bar means the exit is still locked. When it sparkles, step on it to advance.
 
+The blast that uncovers the gate is safe for the gate. Hit the exposed gate with another blast and an alarm sounds. Six reinforcements emerge when the flames clear. Defeat them and any surviving enemies to reopen the gate. The first garden calls red beetles. Subsequent gardens call hunters, runners and finally moths.
+
 Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Fire starts at one tile in each open direction and lasts 0.46 seconds. Orange seed pods roam and choose turns at junctions, red beetles turn at alternating junctions, purple beetles light up their horns when hunting within five tiles, gold runners sprint, and moths chase you across breakable bricks. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Lightning increases movement speed. A shield absorbs one hit and gives you 1.5 seconds to escape. Remote bombs wait for your signal or a chain reaction. Upgrades carry between plots and survive a lost life. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per enemy and five per remaining second at the gate.
 
-Each garden spans 29 columns and 13 rows. Six enemies guard the first garden. Each subsequent plot adds one more. The map strip marks your position in white, enemies in red and the discovered gate in gold. The shaded band tracks the 15 visible columns. The first plot hides only a range upgrade. Break through the staggered brick barrier to explore the eastern side. The teal radio first appears in plot two under the brick at column four, row three, counting from the first walkable square.
+Each garden spans 29 columns and 13 rows. The first garden starts with six orange pods. The next three gardens each keep six enemies and introduce beetles, hunters and runners in turn. Moths join the seven enemies in garden five, and garden six starts with eight. Bonus rounds only use species already introduced in the main roster. The map strip marks your position in white, enemies in red and the discovered gate in gold. The shaded band tracks the 15 visible columns. The first plot hides only a range upgrade. Break through the staggered brick barrier to explore the eastern side. The teal radio first appears in plot two under the brick at column four, row three, counting from the first walkable square.
 
 After plots 1, 3 and 5, the blue bonus gardens give you 20 invincible seconds to blast eight enemies at 300 points each. Clearing the swarm early awards a life. When time runs out, play continues to the next plot without penalty.
 
@@ -45,7 +47,7 @@ npx playwright install --with-deps chromium
 npm run browser
 ```
 
-The last command needs the server running on port 3000. With system Chromium, skip installation and use `CHROMIUM=/usr/bin/chromium npm run browser`. The browser test plays from the public UI with no privileged game access. GitHub Actions repeats these checks on pushes and pull requests.
+Run `TEST_ALARM=1 npm run browser` to replay the opening and deliberately hit the exposed gate. The browser test needs the server running on port 3000. With system Chromium, skip installation and use `CHROMIUM=/usr/bin/chromium npm run browser`. The browser test plays from the public UI with no privileged game access. GitHub Actions repeats these checks on pushes and pull requests.
 
 ## Design and provenance
 

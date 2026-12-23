@@ -18,19 +18,19 @@ export const palette = {
 // A folded sunflower hat with a crimson ribbon and swept brim.
 const cap = [
   "....kkkk....",
-  "...kwwyyk...",
-  "..kwyyyyyk..",
-  "..krrrrrrk..",
-  "kyyyyyyyyyyk",
+  "...kwwwyk...",
+  "..kwwwwyyk..",
+  ".rrkrrrrrk..",
+  "koywwwwyyook",
 ];
 const front = [...cap, "..kkffffkk..", "..kfkffkfk..", "...kffffk..."];
 const back = [...cap, "..kooooook..", "..koorrook..", "...kkrrkk..."];
 const side = [
   "....kkkk....",
-  "...kwyyyk...",
-  "..kwyyyyyk..",
-  "..krrrrrrk..",
-  ".koyyyyyyyyk",
+  "...kwwwyk...",
+  "..kwwwwyyk..",
+  ".rrkrrrrrk..",
+  ".koywwwwyyyk",
   "..kooofffk..",
   "..kooffkfk..",
   "...kkffffk..",
@@ -81,8 +81,10 @@ export function hero(dir, phase) {
       ],
     ][phase];
     const head = phase ? side.map((row) => "." + row.slice(0, 11)) : side;
-    if (phase === 1 || phase === 2)
-      rows[0] = (phase === 1 ? "rrr" : "krr") + "rrrrwk...";
+    if (phase === 1 || phase === 2) {
+      rows[0] = ".rrrrrrwk...";
+      rows[phase === 1 ? 1 : 2] = "rr" + rows[phase === 1 ? 1 : 2].slice(2);
+    }
     const frame = [...head, ...rows];
     return dir < 0 ? mirror(frame) : frame;
   }
@@ -104,21 +106,21 @@ export function hero(dir, phase) {
     passing[2] = "..kwbbbbkk..";
     return [...head, ...(phase === 3 ? passing : mirror(passing))];
   }
-  if (phase) head[4] = phase === 1 ? "oyyyyyyyyyyk" : "kyyyyyyyyyyo";
+  if (phase) head[4] = phase === 1 ? "oywwwwyyyook" : "koyyywwwwyyo";
   return [...head, ...shirt, ...boots[phase]];
 }
 const bugs = {
   pod: [
     "...gg..gg...",
-    "....kggk....",
+    "...kdggdk...",
     "..kkkookkk..",
-    ".kowooooook.",
-    "koowoooooook",
+    ".kowwoooork.",
+    "kowooooooork",
     "koookookoook",
     "kyookookooyk",
-    "kyoooooooyyk",
-    ".kyykkkkyyk.",
-    "..kyyyyyyk..",
+    "kroooooooork",
+    ".krokkkkork.",
+    "..krrrrrrk..",
     "...kkookk...",
     ".....kk.....",
   ],
@@ -204,8 +206,8 @@ export function pest(kind, phase, dir = 0) {
     case "pod":
       rows[0] = "..gg....gg..";
       rows[1] = "...ggkkgg...";
-      rows[8] = ".kyyoooyyyk.";
-      rows[9] = "..kyykkyyk..";
+      rows[8] = ".krooooorrk.";
+      rows[9] = "..krrkkrrk..";
       rows[10] = "..kkkyykkk..";
       rows[11] = "...kk..kk...";
       break;

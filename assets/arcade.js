@@ -119,7 +119,8 @@ export function mount(root) {
     audio.cue(g.pos % 2 ? "step" : "stride");
   }
   function tick() {
-    const previousCount = g.enemies.length;
+    const previousCount = g.enemies.length,
+      wasAlarm = g.alarm;
     const { level, lives, score, status, bonus, shield } = g,
       gate = exitState(g),
       n = g.bombs.length;
@@ -136,7 +137,8 @@ export function mount(root) {
     else {
       if (before > g.stride / 2 && g.cool <= g.stride / 2) footstep();
       if (g.bombs.length < n) audio.cue("blast");
-      if (shield && !g.shield) audio.cue("shield");
+      if (g.alarm && !wasAlarm) audio.cue("alarm");
+      else if (shield && !g.shield) audio.cue("shield");
       else if (gate !== exitState(g)) audio.cue("bloom");
       else if (g.enemies.length < previousCount) audio.cue("pop");
       else if (g.score > score && g.bombs.length === n) audio.cue("item");
@@ -156,7 +158,7 @@ export function mount(root) {
       g.status === "Play"
         ? g.bonus
           ? "bonus"
-          : g.enemies.length === 0
+          : g.enemies.length === 0 && !g.alarm
             ? "gate"
             : "music"
         : null,
@@ -187,9 +189,11 @@ export function mount(root) {
           ? g.status
           : g.bonus
             ? "Bonus · Invincible · " + g.enemies.length + " left"
-            : exitState(g) === "open"
-              ? "Exit open!"
-              : "Enemies: " + g.enemies.length + " · Exit " + exitState(g),
+            : g.alarm
+              ? "Exit hit! Reinforcements incoming"
+              : exitState(g) === "open"
+                ? "Exit open!"
+                : "Enemies: " + g.enemies.length + " · Exit " + exitState(g),
     );
     show(
       "tools",

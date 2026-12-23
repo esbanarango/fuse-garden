@@ -25,3 +25,6 @@ Test mid-lane stops, assisted turns, pod dispersal, starter range and flame dura
 
 ## Opening pace
 Check that the first plot requires a breach, reserves the radio for plot two and shows a hunter alert at close range. Test four walking poses per direction and horizontal enemy facings. Use ordinary keyboard and touch input through plot one, the bonus and plot two's first remote detonation.
+
+## Enemy progression and exit alarm
+Check each starting roster and bonus pool. Test uncovering a gate, overlapping fire, the alarm, reinforcement dispersal and unlocking again. Play both the safe route and the deliberate second hit through Chromium on the published site.

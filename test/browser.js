@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
-try {
+run: try {
   const page = await browser.newPage({ hasTouch: true });
   // Observe the real sound graph without replacing its output or timing.
   await page.addInitScript(() => {
@@ -82,10 +82,10 @@ try {
   );
   await checkGoal("Enemies: 6 · Exit hidden");
   // Pick up range with timed bombs, then break into the far half.
-  await play("ddrbdrrdrr.buurrrrubdruuuuuulddbuuruuuulbddr");
+  await play("rdubddddrr.buurrrrrurblrrlurrdddbuurrddlbluu");
   await checkGoal("Enemies: 4 · Exit hidden");
   assert.equal(await page.locator("#tools").textContent(), "Range 2 · Bombs 1");
-  await play("uullbruulldd.brrrrdddbduurruubddrrrrlurrurubrruurrrrrrr");
+  await play("r..lblllddddldbu.ul.uurrrbrrrrrdrburrrrrlbruurrrrrrrrbdddrdl");
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
       const pixels = c.getContext("2d").getImageData(64, 330, 232, 1).data;
@@ -93,15 +93,24 @@ try {
       return -1;
     });
   assert.equal(await radarStart(), 112);
-  await play("bulddddrrd");
+  await play("rrbdd");
   await checkGoal("Enemies: 1 · Exit hidden");
-  await play("drrbddrrlld");
+  await play("rrur..");
   await checkGoal("Exit open!");
-  await play("buuuuu");
+  if (process.env.TEST_ALARM) {
+    await play("bddddll.");
+    await checkGoal("Exit hit! Reinforcements incoming");
+    await play("..");
+    await checkGoal("Enemies: 6 · Exit locked");
+    assert.deepEqual(errors, []);
+    console.log("Exit wave passed");
+    break run;
+  }
+  await play("u");
   assert.equal(await radarStart(), 0);
   await checkGoal("Bonus · Invincible · 8 left");
   await page.clock.runFor(20000);
-  await checkGoal("Enemies: 7 · Exit hidden");
+  await checkGoal("Enemies: 6 · Exit hidden");
   await play("rrddblluu.....rrddrblluu");
   assert.match(await page.locator("#tools").textContent(), /Remote/);
   assert.equal(await page.locator("#fire").isEnabled(), true);

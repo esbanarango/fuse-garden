@@ -10,6 +10,7 @@ import {
   W,
   camera,
   directions,
+  exitState,
 } from "../assets/game.js";
 function tick(g, n) {
   for (let i = 0; i < n; i++) step(g);
@@ -137,6 +138,7 @@ test("runners move first and moths can cross a brick that blocks a hunter", () =
 test("walking takes 280ms and beetles traverse the corridor between decisions", () => {
   const g = game(),
     e = g.enemies[0];
+  e.kind = "bug";
   move(g, 1);
   assert.equal(g.cool, 14);
   tick(g, 20);
@@ -166,6 +168,7 @@ test("contact follows the visible crossing, with no hit at the start of a move",
 test("a newly planted bomb turns a beetle back before it crosses", () => {
   const g = game(),
     e = g.enemies[0];
+  e.kind = "bug";
   tick(g, 20);
   const start = e.pos;
   g.bombs.push({ pos: start - 1, time: null });
@@ -256,4 +259,37 @@ test("hunter commits to a corridor outside its detection radius", () => {
   tick(g, 27);
   assert.equal(e.next, -1);
   assert.equal(e.alert, true);
+});
+test("main plots introduce one species at a time and bonus rounds respect the roster", () => {
+  const groups = ["pod", "bug", "hunter", "runner", "moth"];
+  for (let n = 1; n <= 6; n++) {
+    const g = game(n);
+    const species = new Set(g.enemies.map((e) => e.kind));
+    assert.deepEqual(species, new Set(groups.slice(0, n)));
+    assert.equal(g.enemies.length, [6, 6, 6, 6, 7, 8][n - 1]);
+    assert(game(n, true).enemies.every((e) => species.has(e.kind)));
+  }
+});
+test("uncovering the gate is safe, hitting it again summons a single wave", () => {
+  const g = game();
+  g.enemies = [];
+  const hit = () => {
+    g.bombs.push({ pos: g.exit - 1, time: 1 });
+    step(g);
+  };
+  hit();
+  tick(g, 24);
+  assert.equal(exitState(g), "open");
+  hit();
+  assert.equal(exitState(g), "locked");
+  tick(g, 10);
+  hit();
+  tick(g, 23);
+  assert.equal(g.enemies.length, 6);
+  assert(g.enemies.every((e) => e.kind === "bug"));
+  tick(g, 70);
+  assert(new Set(g.enemies.map((e) => e.pos)).size > 1);
+  for (const e of g.enemies) g.fire.set(e.pos, 2);
+  step(g);
+  assert.equal(exitState(g), "open");
 });

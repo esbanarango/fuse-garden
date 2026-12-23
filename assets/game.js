@@ -23,18 +23,24 @@ const exits = [
   [7, 6],
   [16, 3],
 ];
-const roster = [
-  [12, 7, "bug"],
-  [3, 7, "hunter"],
-  [17, 7, "runner"],
-  [5, 4, "pod"],
-  [9, 4, "pod"],
-  [23, 6, "pod"],
-  [21, 3, "moth"],
-  [9, 3, "runner"],
-  [15, 9, "hunter"],
-  [23, 7, "bug"],
-  [11, 1, "moth"],
+const starts = [
+  [12, 7],
+  [3, 7],
+  [17, 7],
+  [5, 4],
+  [9, 4],
+  [23, 6],
+  [21, 3],
+  [9, 3],
+];
+const species = ["pod", "bug", "hunter", "runner", "moth"];
+const groups = [
+  [0, 0, 0, 0, 0, 0],
+  [1, 0, 1, 0, 0, 1],
+  [1, 2, 2, 0, 0, 1],
+  [1, 2, 3, 0, 2, 3],
+  [1, 2, 3, 0, 2, 3, 4],
+  [1, 2, 3, 0, 2, 3, 4, 4],
 ];
 function terrain(level, bonus) {
   const walls = new Set(),
@@ -107,21 +113,26 @@ export function game(level = 1, bonus = false) {
       blocks.add(tile(x, y));
     }
   }
-  const enemies = roster.slice(0, bonus ? 8 : level + 5).map(([x, y, kind]) => {
-    const pos = tile(x, y);
-    blocks.delete(pos);
-    if (kind === "pod") {
-      blocks.delete(pos - W);
-      blocks.delete(pos + W);
-    }
-    return { pos, kind, home: pos, dir: kind === "pod" ? W : -1 };
-  });
+  const group = groups[level - 1];
+  const enemies = starts
+    .slice(0, bonus ? 8 : group.length)
+    .map(([x, y], index) => {
+      const kind = species[group[index % group.length]];
+      const pos = tile(x, y);
+      blocks.delete(pos);
+      if (y % 2 === 0) {
+        blocks.delete(pos - W);
+        blocks.delete(pos + W);
+      }
+      return { pos, kind, home: pos, dir: y % 2 === 0 ? W : -1 };
+    });
   return {
     level,
     bonus,
     walls,
     blocks,
     exit,
+    alarm: false,
     drops,
     enemies,
     items: new Map(),
@@ -156,7 +167,7 @@ export function camera(g) {
 export function exitState(g) {
   if (g.bonus) return "bonus";
   if (g.blocks.has(g.exit)) return "hidden";
-  return g.enemies.length ? "locked" : "open";
+  return g.enemies.length || g.alarm ? "locked" : "open";
 }
 function open(g, p, fly = false) {
   return (
@@ -195,14 +206,34 @@ export function detonate(g) {
   const bomb = g.bombs.find((b) => b.time === null);
   if (bomb) bomb.time = 1;
 }
+function ignite(g, pos) {
+  // Only a fresh hit on a previously uncovered door calls reinforcements.
+  if (pos === g.exit && !g.blocks.has(pos) && !g.fire.has(pos)) g.alarm = true;
+  g.fire.set(pos, 23);
+}
+function releaseWave(g) {
+  if (!g.alarm || g.fire.has(g.exit)) return;
+  g.alarm = false;
+  const kind = species[Math.min(g.level, species.length - 1)];
+  for (let i = 0; i < 6; i++) {
+    g.enemies.push({
+      pos: g.exit,
+      home: g.exit,
+      kind,
+      dir: directions[i % 4],
+      offset: i * 5,
+      turns: i % 2,
+    });
+  }
+}
 function blast(g, b) {
   g.bombs.splice(g.bombs.indexOf(b), 1);
-  g.fire.set(b.pos, 23);
+  ignite(g, b.pos);
   for (const d of directions)
     for (let i = 1; i <= g.range; i++) {
       const p = b.pos + d * i;
       if (g.walls.has(p)) break;
-      g.fire.set(p, 23);
+      ignite(g, p);
       if (g.blocks.delete(p)) {
         g.rubble.push({ pos: p, age: 0 });
         g.score += 10;
@@ -257,7 +288,7 @@ function patrol(g, e) {
           ? 33
           : 29 - g.level * 2;
   const half = Math.floor(period / 2);
-  const phase = (g.age + half) % period;
+  const phase = (g.age + half + (e.offset ?? 0)) % period;
   if (phase === 0) e.next = chooseTurn(g, e);
   if (!e.next) return;
   if (phase === half) {
@@ -352,6 +383,7 @@ export function step(g, d) {
     t === 1 ? g.fire.delete(p) : g.fire.set(p, t - 1);
   for (const b of [...g.bombs])
     if (b.time !== null && --b.time <= 0 && g.bombs.includes(b)) blast(g, b);
+  releaseWave(g);
   burn(g);
   if ((!g.time && !g.bonus) || hurt(g)) return transition(g, true);
   for (const e of g.enemies) patrol(g, e);

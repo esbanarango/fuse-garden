@@ -25,6 +25,7 @@ const cues = {
   pop: [0.035, 72, 84, 79, 91, 0, 86],
   plant: [0.02, 47, 59, 71, 64, 52, 40, 35],
   blast: [0.038, 59, 50, 43, 38, 35, 32, 29, 26, 25, 24, 23, 22],
+  alarm: [0.065, 83, 71, 0, 83, 71, 0, 78, 66],
   bloom: [0.07, 76, 84, 88, 91],
   death: [0.105, 74, 71, 66, 60, 53, 48],
   clear: [0.09, 67, 72, 76, 79, 0, 84, 88],
@@ -237,7 +238,7 @@ export function soundChip() {
     if (loop) musicGain = volume.gain;
     else if (
       musicGain &&
-      ["death", "clear", "blast", "pop", "bloom"].includes(name)
+      ["death", "clear", "blast", "pop", "bloom", "alarm"].includes(name)
     ) {
       const now = context.currentTime;
       musicGain.cancelScheduledValues(now);
