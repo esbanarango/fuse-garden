@@ -182,3 +182,48 @@ strong,
 #start:active {
   box-shadow: 0 2px #080820;
 }
+#fire:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+#fire.armed {
+  color: #67fff2;
+}
+#fire.armed kbd {
+  background: #026776;
+}
+details {
+  margin: 24px 0;
+  line-height: 1.5;
+  font-size: 14px;
+  color: #c8d7ff;
+}
+summary {
+  cursor: pointer;
+  text-align: center;
+  color: #91bcff;
+}
+footer {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#tools {
+  color: #ffe294;
+  max-width: none;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  #fire {
+    padding: 7px 12px;
+    background: #202343;
+    border: 2px solid currentColor;
+  }
+  #fire kbd {
+    display: none;
+  }
+  nav {
+    margin-top: 20px;
+  }
+  aside {
+    margin-top: 16px;
+  }
+}
