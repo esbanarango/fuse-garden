@@ -13,3 +13,6 @@ Verify the in-frame timer, camera strip and movement sounds. Check readability o
 
 ## Motion pass
 Measure a short gameplay sample and compare concurrent frames. Test walking speed, continuous enemy travel, frozen pause and blast feedback. Retest both browser entry points, new timings and the public deployment.
+
+## Cast and score
+Test all directions, animation frames, sprite dimensions and new audio cues. Check the cast in the actual game at desktop and touch sizes and verify the exported audio and live gameplay.

@@ -70,3 +70,9 @@ Gameplay screenshots in [AIPT](https://aiptcomics.com/2020/02/25/retro-review-bo
 I compared sampled frames from [archived NES gameplay](https://archive.org/details/bomberman-nes) with a keyboard run in Chromium. The first straight walk in the attract demo (around 37–39 seconds) showed how fast the garden's old 140 ms step looked. The gardener now crosses a tile in 280 ms or 200 ms with boots. Hold a direction and tap another to turn at the next tile. Releasing the second direction returns control to the first. Enemies choose a path at tile centers and check for new bombs at the crossing. Contact uses drawn positions.
 
 The demo was silent. I compared the level and frequency balance of the first 12 seconds of the losing-lives clip with the synthesized loop. The clip includes effects and pauses, so these measurements only guided the mix. The new score leaves more space between bass notes and drops in level for explosions and enemy hits. No footage or sampled audio ships with the game.
+
+## Cast and music
+
+The gardener wears a sprouting straw hat, a scarf and a seed pack. Each direction has a resting pose and two walking poses. Watch for the red patrol's spotted shell, the hunter's purple horn, the runner's gold ears and the moth's folding cyan wings.
+
+The original main theme, Sprout March, pairs two pulse voices with triangle bass and noise percussion. A rising chirp signals remote placement. A descending trill means a shield broke. The start fanfare plays once per new game.

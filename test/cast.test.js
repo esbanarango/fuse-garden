@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { hero, pest, palette } from "../assets/cast.js";
+import { W, directions } from "../assets/game.js";
+function check(rows, height) {
+  assert.equal(rows.length, height);
+  for (const row of rows) {
+    assert.equal(row.length, 12, row);
+    for (const ch of row) assert(ch === "." || Object.hasOwn(palette, ch), ch);
+  }
+  return rows.join("");
+}
+test("the gardener has four facings and alternating strides", () => {
+  const frames = new Set();
+  for (const dir of directions)
+    for (const phase of [0, 1, 2]) frames.add(check(hero(dir, phase), 16));
+  assert.equal(frames.size, 12);
+  assert.deepEqual(hero(0, 0), hero(W, 0));
+});
+test("every pest has a distinct silhouette and animation", () => {
+  const shapes = new Set();
+  for (const kind of ["bug", "hunter", "runner", "moth"]) {
+    const a = check(pest(kind, 0), 12);
+    assert.notEqual(a, check(pest(kind, 1), 12));
+    shapes.add(a.replace(/[^.]/g, "#"));
+  }
+  assert.equal(shapes.size, 4);
+});

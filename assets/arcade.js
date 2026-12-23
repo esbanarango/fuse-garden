@@ -45,8 +45,10 @@ export function mount(root) {
       (key === "Enter" && g.status !== "Play")
     ) {
       if (g.status === "Paused") g.status = "Play";
-      else g = game();
-      audio.cue("start");
+      else {
+        g = game();
+        audio.cue("start");
+      }
       return;
     }
     if (g.status !== "Play") return;
@@ -54,7 +56,7 @@ export function mount(root) {
     if (key === " ") {
       const n = g.bombs.length;
       plant(g);
-      if (g.bombs.length > n) audio.cue("plant");
+      if (g.bombs.length > n) audio.cue(g.remote ? "remote" : "plant");
     }
     if (typeof key === "number") {
       held.set(source, key);
@@ -117,7 +119,7 @@ export function mount(root) {
   }
   function tick() {
     const previousCount = g.enemies.length;
-    const { level, lives, score, status, bonus, pos } = g,
+    const { level, lives, score, status, bonus, pos, shield } = g,
       gate = exitState(g),
       n = g.bombs.length;
     step(g, queued || [...held.values()].at(-1));
@@ -132,7 +134,8 @@ export function mount(root) {
     else {
       if (pos !== g.pos) footstep();
       if (g.bombs.length < n) audio.cue("blast");
-      if (gate !== exitState(g)) audio.cue("bloom");
+      if (shield && !g.shield) audio.cue("shield");
+      else if (gate !== exitState(g)) audio.cue("bloom");
       else if (g.enemies.length < previousCount) audio.cue("pop");
       else if (g.score > score && g.bombs.length === n) audio.cue("item");
     }

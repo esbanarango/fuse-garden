@@ -1,23 +1,10 @@
+import { hero, pest, palette } from "./cast.js";
 import { exitState, camera, W, H, directions, size, view } from "./game.js";
 const ink = "#080810",
   cream = "#ffffff",
   gold = "#ffce31",
   coral = "#ff5038";
 const sprites = {
-  gardener: [
-    "......ggg..",
-    "..gg.ggg...",
-    "...ogoo....",
-    "..oyyyyo...",
-    ".oyyyyyyo..",
-    "ooooooooooo",
-    ".kwwwwwwwk.",
-    ".kwkkwkkwk.",
-    "..kwwwwwk..",
-    ".wbbbybbbw.",
-    "..kbbbbbk..",
-    "..kkk.kkk..",
-  ],
   bud: [
     ".....w.....",
     "...wwwww...",
@@ -30,40 +17,6 @@ const sprites = {
     ".ggggk.ggg.",
     "...ggkgg...",
     ".....k.....",
-  ],
-  bug: [
-    "..k.....k..",
-    "...k...k...",
-    "..rrrrrrr..",
-    ".rrwrrrrrr.",
-    ".rrrrrrrrr.",
-    "krrkkkkkrrk",
-    "krrkwkwkrrk",
-    ".rrkkkkkrr.",
-    "..kkkkkkk..",
-    ".kk.....kk.",
-  ],
-  runner: [
-    "..k.....k..",
-    ".kyk...kyk.",
-    ".kyyyyyyyk.",
-    "kkyykykyykk",
-    "kykkkkkkkyk",
-    ".kkwkkkwkk.",
-    "..kyyyyyk..",
-    ".kyyyyyyyk.",
-    "..kkkkkkk..",
-    ".kk.....kk.",
-  ],
-  moth: [
-    ".w.......w.",
-    "wbw.k.k.wbw",
-    "wbbwkkkwbbw",
-    ".wwkwkwkww.",
-    ".bbkkkkkbb.",
-    "wbbbwkwbbbw",
-    "wbww.k.wwbw",
-    ".w...k...w.",
   ],
   remote: [
     "....w..",
@@ -175,33 +128,22 @@ export function painter(canvas) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   }
-  function sprite(key, x, y, s = 2, alt = false, stride = 0, facing = 0) {
-    const colors = {
-      k: ink,
-      y: gold,
-      w: cream,
-      r: alt ? "#b57bea" : coral,
-      o: "#e48030",
-      b: "#548ffb",
-      g: "#53de59",
-      p: "#fe86ae",
-    };
-    sprites[key].forEach((row, j) =>
-      [...row].forEach((v, i) => {
-        if (key === "gardener" && j === 7) {
-          if (facing === -W) v = ".kbbbbbbbk."[i];
-          if (Math.abs(facing) === 1)
-            v = ".kbbwwwkwk."[facing === 1 ? i : 10 - i];
-        }
-        if (v === ".") return;
-        if (key === "moth" && stride && (i < 2 || i > 8)) return;
-        const foot = j === sprites[key].length - 1 && stride;
-        const lift =
-          foot && key === "gardener" && i < 5 === (stride === 1) ? 1 : 0;
-        const dx = foot ? (i < 5 ? -1 : 1) * stride : 0;
-        rect(x + (i + dx) * s, y + (j - lift) * s, s, s, colors[v]);
-      }),
-    );
+  function pixels(rows, x, y, s = 2) {
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        const color = palette[row[i]];
+        if (color) rect(x + i * s, y + j * s, s, s, color);
+      }
+    });
+  }
+  function sprite(key, x, y, s = 2) {
+    pixels(sprites[key], x, y, s);
+  }
+  function actor(kind, x, y, t, s = 2) {
+    const beat = { runner: 85, moth: 95, hunter: 180, bug: 135 }[kind];
+    const phase = Math.floor(t / beat) % 2;
+    const bob = kind === "moth" ? Math.round(2 * Math.sin(t / 140)) : phase;
+    pixels(pest(kind, phase), x, y - bob, s);
   }
   function word(text, y, s, color) {
     for (const [off, pad, tint] of [
@@ -341,8 +283,8 @@ export function painter(canvas) {
     for (let x = 0; x < 360; x += 24) brick(x, 240);
     rect(0, 236, 360, 4, "#85ea65");
     for (const x of [5, 34, 300, 331]) sprite("bud", x, 215);
-    sprite("gardener", 71, 188, 4, false, Math.floor(t / 145) % 2);
-    sprite("bug", 250, 206 + Math.round(Math.sin(t / 135)) * 2, 3);
+    pixels(hero(1, [0, 1, 0, 2][Math.floor(t / 120) % 4]), 72, 188, 3);
+    actor("bug", 250, 200, t, 3);
     sprite("bomb", 165, 207, 3);
     spark(190, 207, (Math.floor(t / 110) % 3) + 1, gold);
   }
@@ -456,16 +398,11 @@ export function painter(canvas) {
       }
     }
     for (const e of g.enemies)
-      sprite(
-        e.kind === "runner" || e.kind === "moth" ? e.kind : "bug",
-        (e.pos % W) * 24 + 1 + (e.dx || 0),
-        Math.floor(e.pos / W) * 24 +
-          3 +
-          (e.dy || 0) +
-          (Math.floor(t / 140) % 2),
-        2,
-        e.kind === "hunter",
-        Math.floor(t / 160) % 2 ? -1 : 0,
+      actor(
+        e.kind,
+        (e.pos % W) * 24 + (e.dx || 0),
+        Math.floor(e.pos / W) * 24 + (e.dy || 0),
+        t,
       );
     for (const b of g.bombs) {
       const x = (b.pos % W) * 24,
@@ -489,16 +426,14 @@ export function painter(canvas) {
     for (const [p, n] of g.fire) flame(g, p, n);
     particles(g);
     const offset = (24 * g.cool) / g.stride;
-    sprite(
-      "gardener",
-      (g.pos % W) * 24 + 1 - (g.dir % W || 0) * offset,
+    const phase = g.cool > 2 && g.cool < g.stride - 2 ? (g.pos % 2 ? 1 : 2) : 0;
+    pixels(
+      hero(g.dir, phase),
+      (g.pos % W) * 24 - (g.dir % W) * offset,
       Math.floor(g.pos / W) * 24 -
-        (g.cool > 2 && g.cool < g.stride - 2 ? 1 : 0) -
-        Math.trunc((g.dir || 0) / W) * offset,
-      2,
-      false,
-      g.cool > 2 && g.cool < g.stride - 2 ? (g.pos % 2 ? 1 : -1) : 0,
-      g.dir,
+        8 -
+        Number(!!phase) -
+        Math.trunc(g.dir / W) * offset,
     );
     if (g.shield || g.grace || g.bonus) {
       const x = (g.pos % W) * 24 - (g.dir % W) * offset;

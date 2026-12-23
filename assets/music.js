@@ -1,6 +1,6 @@
 // Original eight-bar garden tune. Each step is a sixteenth note at 120 BPM.
 export const rate = 24000;
-const bars = [
+const bonusBars = [
   [48, 76, 79, 81, 0, 79, 76, 72, 74],
   [43, 71, 74, 79, 83, 81, 79, 74, 0],
   [45, 72, 76, 81, 84, 83, 81, 76, 79],
@@ -17,12 +17,14 @@ const gateBars = [
   [40, 80, 83, 88, 0, 86, 83, 80, 0],
 ];
 const cues = {
-  start: [0.085, 60, 67, 76, 79, 84],
-  step: [0.026, 68, 56],
-  stride: [0.026, 72, 60],
+  start: [0.075, 62, 69, 74, 0, 78, 76, 81, 81],
+  remote: [0.035, 81, 0, 88, 0, 81],
+  shield: [0.035, 91, 86, 82, 78, 74, 70, 65, 60],
+  step: [0.019, 72, 65, 51],
+  stride: [0.019, 76, 69, 55],
   pop: [0.045, 64, 76, 83, 88],
-  plant: [0.045, 59, 47, 38],
-  blast: [0.048, 45, 39, 32, 30, 28, 25, 23],
+  plant: [0.022, 48, 54, 62, 65, 49, 37],
+  blast: [0.033, 59, 50, 43, 38, 35, 32, 29, 26, 25, 24, 23, 22],
   bloom: [0.07, 76, 84, 88, 91],
   death: [0.105, 74, 71, 66, 60, 53, 48],
   clear: [0.09, 67, 72, 76, 79, 0, 84, 88],
@@ -36,12 +38,72 @@ function wave(phase, shape) {
   if (shape === "lead") return phase < 0.25 ? 1 : -1 / 3;
   return phase < 0.5 ? 1 : -1;
 }
+// Sprout March. Each pair is a pitch and its length in sixteenth notes.
+// The second pulse answers the lead in the gaps.
+const march = [
+  [50, [78, 3, 81, 1, 78, 2, 74, 2, 0, 2, 76, 1, 78, 1, 81, 4]],
+  [45, [76, 2, 0, 1, 73, 1, 76, 3, 81, 1, 85, 3, 83, 1, 81, 2, 0, 2]],
+  [47, [78, 3, 81, 1, 78, 2, 74, 2, 0, 2, 78, 1, 81, 1, 83, 4]],
+  [43, [79, 2, 78, 2, 76, 1, 74, 1, 71, 2, 0, 2, 74, 2, 79, 2, 0, 2]],
+  [50, [86, 3, 85, 1, 81, 2, 78, 2, 0, 2, 81, 1, 83, 1, 81, 4]],
+  [42, [78, 2, 0, 1, 73, 1, 78, 3, 81, 1, 85, 2, 81, 2, 78, 2, 0, 2]],
+  [43, [79, 3, 83, 1, 86, 2, 83, 2, 79, 3, 78, 1, 76, 2, 74, 2]],
+  [45, [73, 2, 76, 1, 81, 1, 85, 3, 81, 1, 0, 2, 76, 2, 73, 2, 0, 2]],
+];
+function marchTheme(data) {
+  const beat = 0.125;
+  march.forEach(([root, melody], bar) => {
+    let tick = bar * 16;
+    for (let j = 0; j < melody.length; j += 2) {
+      const pitch = melody[j],
+        span = melody[j + 1];
+      if (pitch)
+        note(
+          data,
+          tick * beat,
+          pitch,
+          beat * (span - 0.3),
+          0.225,
+          span === 1 ? "thin" : "lead",
+        );
+      else note(data, tick * beat, root + 19, beat * 1.3, 0.1, "pulse");
+      tick += span;
+    }
+    for (let i = 0; i < 4; i++) {
+      const t = (16 * bar + i * 4) * beat;
+      note(
+        data,
+        t,
+        root + [0, 7, 12, 7][i] - 12,
+        beat * (i % 2 ? 1.4 : 2.5),
+        0.155,
+        "bass",
+      );
+      note(
+        data,
+        t + 2 * beat,
+        root + [12, 19, 12, 24][i],
+        beat * 0.76,
+        0.085,
+        "pulse",
+      );
+      noise(
+        data,
+        t,
+        i % 2 ? 0.068 : 0.028,
+        i % 2 ? 0.074 : 0.041,
+        i % 2 ? 5 : 2,
+      );
+    }
+  });
+}
 function compose(data, gate, bonus) {
+  if (!gate && !bonus) return marchTheme(data);
   const beat = bonus ? 0.0875 : gate ? 0.1 : 0.125;
   for (let i = 0; i < 128; i++) {
     const [root, ...notes] = gate
       ? gateBars[Math.floor(i / 16) % 4]
-      : bars[bonus ? (Math.floor(i / 16) * 3 + 2) % 8 : Math.floor(i / 16)];
+      : bonusBars[(Math.floor(i / 16) * 3 + 2) % 8];
     const time = i * beat;
     const lead = notes[Math.floor((i % 16) / 2) ^ (bonus ? 3 : 0)];
     if (i % 2 === 0 && lead)
@@ -131,13 +193,18 @@ export function render(name) {
         i * duration,
         p,
         duration * 0.92,
-        foot ? 0.115 : 0.24,
-        name === "blast" || foot ? "bass" : "pulse",
+        foot ? 0.125 : 0.215,
+        name === "blast" || foot || name === "plant"
+          ? "bass"
+          : name === "remote"
+            ? "lead"
+            : "pulse",
       );
   });
   if (name === "blast") {
-    noise(data, 0, 0.064, 0.31, 2);
-    noise(data, 0.022, 0.31, 0.38, 9);
+    noise(data, 0, 0.09, 0.44, 2);
+    noise(data, 0.045, 0.16, 0.34, 6);
+    noise(data, 0.133, 0.26, 0.32, 14);
   }
   return data;
 }
@@ -145,6 +212,7 @@ export function render(name) {
 export function soundChip() {
   let context, master, track, theme, musicGain;
   const buffers = new Map();
+  let introEnd = 0;
   function play(name, loop = false) {
     if (!context) return;
     if (!buffers.has(name)) {
@@ -172,7 +240,9 @@ export function soundChip() {
       musicGain.setValueAtTime(0.48, now + source.buffer.duration);
     }
     source.connect(volume).connect(master);
-    source.start();
+    if (name === "start" || name === "clear" || name === "bloom")
+      introEnd = context.currentTime + source.buffer.duration;
+    source.start(loop ? Math.max(context.currentTime, introEnd) : 0);
     return source;
   }
   return {
