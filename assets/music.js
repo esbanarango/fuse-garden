@@ -26,12 +26,13 @@ function wave(phase, shape) {
   if (shape === "lead") return phase < 0.25 ? 1 : -1 / 3;
   return phase < 0.5 ? 1 : -1;
 }
-function compose(data, gate) {
-  const beat = gate ? 0.1 : 0.125;
+function compose(data, gate, bonus) {
+  const beat = bonus ? 0.0875 : gate ? 0.1 : 0.125;
   for (let i = 0; i < 128; i++) {
-    const [root, ...notes] = bars[Math.floor(i / 16)];
+    const [root, ...notes] =
+      bars[bonus ? (Math.floor(i / 16) * 3 + 2) % 8 : Math.floor(i / 16)];
     const time = i * beat;
-    const lead = notes[Math.floor((i % 16) / 2)];
+    const lead = notes[Math.floor((i % 16) / 2) ^ (bonus ? 3 : 0)];
     if (i % 2 === 0 && lead) note(data, time, lead, beat * 1.64, 0.18, "lead");
     if (i % 4 === 3 || (gate && i % 4 === 1))
       note(
@@ -85,10 +86,12 @@ function noise(data, start, duration, volume, period) {
   }
 }
 export function render(name) {
-  if (name === "music" || name === "gate") {
+  if (name === "music" || name === "gate" || name === "bonus") {
     const gate = name === "gate";
-    const data = new Float32Array(rate * (gate ? 12.8 : 16));
-    compose(data, gate);
+    const data = new Float32Array(
+      rate * (name === "bonus" ? 11.2 : gate ? 12.8 : 16),
+    );
+    compose(data, gate, name === "bonus");
     return data;
   }
   const [duration, ...notes] = cues[name];

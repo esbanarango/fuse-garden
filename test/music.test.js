@@ -6,6 +6,7 @@ test("music and cues have headroom, changing samples and silent endpoints", () =
   for (const name of [
     "music",
     "gate",
+    "bonus",
     "start",
     "plant",
     "blast",

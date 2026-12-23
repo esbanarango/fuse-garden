@@ -4,3 +4,6 @@
 3. Serve a LiveView shell, isolate Canvas updates, draw sprites, add keyboard, touch and synthesized cues.
 4. Run ExUnit and play from / in Chromium. Uncover the locked gate, defeat both enemies, enter the open gate and reset using normal input.
 5. Review security boundaries, dependencies and diff before commit.
+
+## Scrolling campaign
+Test camera bounds, remote fuse and chain behavior, pickup effects, new enemies, and the transitions into and out of bonus rounds. Replay the first plot, remote pickup, scroll and bonus through real inputs on both builds. Check the deployed version after publishing.

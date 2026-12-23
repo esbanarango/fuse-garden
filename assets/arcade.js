@@ -1,4 +1,4 @@
-import { game, move, plant, step, exitState } from "./game.js";
+import { game, move, plant, step, exitState, W, detonate } from "./game.js";
 import { painter } from "./art.js";
 
 import { soundChip } from "./music.js";
@@ -11,6 +11,7 @@ export function mount(root) {
     target.addEventListener(name, fn, { signal: events.signal });
   let g = game(),
     held = 0,
+    queued = 0,
     muted = false,
     audio = soundChip(),
     frame,
@@ -27,12 +28,12 @@ export function mount(root) {
     if (key === "r") {
       g = game();
       g.status = "Title";
-      held = 0;
+      held = queued = 0;
       return;
     }
     if (key === "p" && g.status === "Play") {
       g.status = "Paused";
-      held = 0;
+      held = queued = 0;
       return;
     }
     if (
@@ -45,6 +46,7 @@ export function mount(root) {
       return;
     }
     if (g.status !== "Play") return;
+    if (key === "x") detonate(g);
     if (key === " ") {
       const n = g.bombs.length;
       plant(g);
@@ -52,25 +54,26 @@ export function mount(root) {
     }
     if (typeof key === "number") {
       held = key;
+      queued = g.cool ? key : 0;
       move(g, key);
     }
   }
   const keys = {
     ArrowLeft: -1,
     ArrowRight: 1,
-    ArrowDown: 15,
-    ArrowUp: -15,
+    ArrowDown: W,
+    ArrowUp: -W,
     a: -1,
     d: 1,
-    s: 15,
-    w: -15,
+    s: W,
+    w: -W,
   };
   on(window, "keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const key = keys[e.key] ?? e.key;
     if (
       typeof key === "number" ||
-      [" ", "p", "m", "r", "Enter"].includes(key)
+      [" ", "x", "p", "m", "r", "Enter"].includes(key)
     ) {
       if (e.key === "Enter" && e.target.matches("button:focus-visible")) return;
       e.preventDefault();
@@ -81,17 +84,17 @@ export function mount(root) {
     if (keys[e.key] === held) held = 0;
   });
   on(window, "blur", () => {
-    held = 0;
+    held = queued = 0;
     if (g.status === "Play") g.status = "Paused";
     audio.music(null);
   });
   for (const btn of root.querySelectorAll("[data-d]")) {
     on(btn, "pointerdown", (e) => {
       btn.setPointerCapture(e.pointerId);
-      action(Number(btn.dataset.d));
+      action(keys[btn.dataset.d]);
     });
     on(btn, "lostpointercapture", () => {
-      if (held === Number(btn.dataset.d)) held = 0;
+      if (held === keys[btn.dataset.d]) held = 0;
     });
   }
   for (const [id, key] of Object.entries({
@@ -100,18 +103,20 @@ export function mount(root) {
     pause: "p",
     sound: "m",
     bomb: " ",
+    fire: "x",
   }))
     on($(id), "click", () => action(key));
   function tick() {
-    const { level, lives, score, status } = g,
+    const { level, lives, score, status, bonus } = g,
       gate = exitState(g),
       n = g.bombs.length;
-    step(g, held);
-    if (g.lives !== lives) {
-      held = 0;
+    step(g, queued || held);
+    if (g.cool === 0 || g.cool === g.stride) queued = 0;
+    if (g.lives < lives) {
+      held = queued = 0;
       audio.cue(g.lives ? "death" : "over");
-    } else if (g.level !== level) {
-      held = 0;
+    } else if (g.level !== level || g.bonus !== bonus) {
+      held = queued = 0;
       audio.cue("clear");
     } else if (status !== g.status && g.status === "In bloom") audio.cue("win");
     else {
@@ -131,14 +136,23 @@ export function mount(root) {
       lag -= 20;
     }
     audio.music(
-      g.status === "Play" ? (exitState(g) === "open" ? "gate" : "music") : null,
+      g.status === "Play"
+        ? g.bonus
+          ? "bonus"
+          : exitState(g) === "open"
+            ? "gate"
+            : "music"
+        : null,
     );
     draw(g, t);
-    show("level", String(g.level).padStart(2, "0"));
+    show("level", g.bonus ? "★" : String(g.level).padStart(2, "0"));
     show("score", String(g.score).padStart(6, "0"));
     show("time", Math.ceil(g.time / 50));
     show("lives", "♥".repeat(g.lives));
     show("sound", muted ? "♫ Sound off" : "♫ Sound on");
+    $("fire").disabled =
+      !g.remote || !g.bombs.some((b) => b.time === null) || g.status !== "Play";
+    $("fire").classList.toggle("armed", !$("fire").disabled);
     $("start").hidden = g.status === "Play";
     show(
       "start",
@@ -154,13 +168,25 @@ export function mount(root) {
         ? "Defeat all enemies. Blast bricks to find the exit."
         : g.status !== "Play"
           ? g.status
-          : exitState(g) === "open"
-            ? "Exit open!"
-            : "Enemies: " + g.enemies.length + " · Exit " + exitState(g),
+          : g.bonus
+            ? "Bonus · Invincible · " + g.enemies.length + " left"
+            : exitState(g) === "open"
+              ? "Exit open!"
+              : "Enemies: " + g.enemies.length + " · Exit " + exitState(g),
     );
     show(
       "tools",
-      g.status === "Title" ? "" : "Range " + g.range + " · Bombs " + g.capacity,
+      g.status === "Title"
+        ? ""
+        : [
+            "Range " + g.range,
+            "Bombs " + g.capacity,
+            g.speed && "Speed",
+            g.shield && "Shield",
+            g.remote && "Remote",
+          ]
+            .filter(Boolean)
+            .join(" · "),
     );
     frame = requestAnimationFrame(update);
   }

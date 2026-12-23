@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  game,
+  step,
+  plant,
+  move,
+  detonate,
+  tile,
+  W,
+  camera,
+  directions,
+} from "../assets/game.js";
+function tick(g, n) {
+  for (let i = 0; i < n; i++) step(g);
+}
+function take(g, item) {
+  g.items.set(g.pos, item);
+  step(g);
+}
+test("camera follows movement between edges", () => {
+  const g = game();
+  assert.equal(camera(g), 0);
+  g.pos = tile(7, 5);
+  move(g, 1);
+  assert.equal(camera(g), 0);
+  step(g);
+  assert(camera(g) > 0 && camera(g) < 24);
+  g.pos = tile(W - 2, 5);
+  assert.equal(camera(g), (W - 15) * 24);
+});
+test("remote waits, fires in order and still chains", () => {
+  const g = game();
+  plant(g);
+  detonate(g);
+  step(g);
+  assert.equal(g.bombs[0].time, 99);
+  g.bombs = [];
+  take(g, "remote");
+  take(g, "capacity");
+  plant(g);
+  g.pos = tile(3, 3);
+  plant(g);
+  g.pos = tile(2, 2);
+  tick(g, 130);
+  assert.equal(g.bombs.length, 2);
+  detonate(g);
+  step(g);
+  assert.equal(g.bombs.length, 1);
+  assert(g.fire.has(tile(1, 1)));
+  g.pos = tile(2, 3);
+  plant(g);
+  g.pos = tile(2, 2);
+  detonate(g);
+  step(g);
+  assert.equal(g.bombs.length, 0);
+});
+test("boots speed movement, shield absorbs a hit and covers lingering flames", () => {
+  const g = game();
+  take(g, "speed");
+  move(g, 1);
+  assert(g.cool < 7);
+  take(g, "shield");
+  g.fire.set(g.pos, 18);
+  tick(g, 20);
+  assert.equal(g.lives, 3);
+  assert(!g.shield);
+  tick(g, 90);
+  g.fire.set(g.pos, 18);
+  step(g);
+  assert.equal(g.lives, 2);
+});
+test("each main plot has reachable drops, enemies and exit after blasting", () => {
+  for (let i = 1; i <= 6; i++) {
+    const g = game(i),
+      seen = new Set([g.pos]);
+    for (const p of seen)
+      for (const d of directions) if (!g.walls.has(p + d)) seen.add(p + d);
+    assert.equal(g.drops.size, 5);
+    for (const p of g.drops.keys()) {
+      assert(seen.has(p) && g.blocks.has(p));
+      assert.notEqual(p, g.exit);
+    }
+    assert(g.enemies.length >= i + 2);
+    for (const e of g.enemies) assert(seen.has(e.pos) && !g.blocks.has(e.pos));
+  }
+});
+test("bonus rounds preserve gear, allow contact and advance without life loss", () => {
+  for (const level of [1, 3, 5]) {
+    const g = game(level);
+    take(g, "remote");
+    g.enemies = [];
+    g.blocks.delete(g.exit);
+    g.pos = g.exit;
+    step(g);
+    assert(g.bonus);
+    assert.equal(g.time, 1000);
+    g.enemies[0].pos = g.pos;
+    step(g);
+    assert.equal(g.lives, 3);
+    g.fire.set(g.pos, 15);
+    step(g);
+    assert.equal(g.lives, 3);
+    const score = g.score;
+    g.time = 1;
+    step(g);
+    assert.equal(g.level, level + 1);
+    assert(!g.bonus);
+    assert(g.remote);
+    assert.equal(g.score, score);
+  }
+});
+test("a bonus sweep earns an extra life", () => {
+  const g = game(1, true);
+  for (const e of g.enemies) g.fire.set(e.pos, 10);
+  step(g);
+  assert.equal(g.level, 2);
+  assert.equal(g.lives, 4);
+});
+test("runners move first and moths can cross a brick that blocks a hunter", () => {
+  const g = game(2);
+  g.blocks.add(tile(2, 1));
+  g.enemies = [
+    { kind: "runner", pos: tile(2, 3), dir: 1 },
+    { kind: "moth", pos: tile(3, 1), dir: -1 },
+    { kind: "hunter", pos: tile(3, 1), dir: -1 },
+  ];
+  tick(g, 14);
+  assert.equal(g.enemies[0].pos, tile(3, 3));
+  assert.equal(g.enemies[1].pos, tile(3, 1));
+  tick(g, 19);
+  assert.equal(g.enemies[1].pos, tile(2, 1));
+  assert.notEqual(g.enemies[2].pos, tile(2, 1));
+});

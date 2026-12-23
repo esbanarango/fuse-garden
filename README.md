@@ -1,6 +1,6 @@
 # Fuse Garden
 
-A single-player browser arcade game. Defeat every enemy, blast the brick hiding the exit and step through the open gate before time runs out. Six plots, three lives, two minutes per attempt.
+A single-player browser arcade game. Defeat every enemy, blast the brick hiding the exit and step through the open gate before time runs out. Six scrolling plots, three bonus rounds, three starting lives and three minutes per main plot.
 
 ## Play
 
@@ -8,14 +8,19 @@ A single-player browser arcade game. Defeat every enemy, blast the brick hiding 
 | --- | --- |
 | Enter or Start | Start, resume or replay |
 | Arrows or WASD | Move one tile or hold to run |
-| Space | Plant a two-second bomb |
+| Space | Plant a bomb with a two-second fuse, or a remote bomb after collecting the teal radio |
+| X or Fire | Detonate the oldest remote bomb |
 | P | Pause or resume |
 | M | Toggle sound |
 | R | Return to title and clear the run |
 
-Touch devices have direction and bomb buttons. Switching windows pauses play. Each plot has one hidden exit. You can find it before or after defeating the enemies. A red bar means the exit is still locked. When it sparkles, step on it to advance.
+Touch devices have direction, Bomb and Fire buttons. Switching windows pauses play. Each plot has one hidden exit. You can find it before or after defeating the enemies. A red bar means the exit is still locked. When it sparkles, step on it to advance.
 
-Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Red beetles patrol, purple ones seek you out. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Upgrades carry between plots. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per beetle and five per remaining second at the gate.
+Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Red beetles patrol, purple beetles hunt, gold runners sprint, and moths chase you across breakable bricks. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Lightning increases movement speed. A shield absorbs one hit and gives you 1.5 seconds to escape. Remote bombs wait for your signal or a chain reaction. Upgrades carry between plots and survive a lost life. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per enemy and five per remaining second at the gate.
+
+Each garden spans 25 columns. The map strip marks your position in white, enemies in red and the discovered gate in gold. The shaded band tracks the 15 visible columns. In plot one the radio is under a brick halfway across the middle row.
+
+After plots 1, 3 and 5, the blue bonus gardens give you 20 invincible seconds to blast eight enemies at 300 points each. Clearing the swarm early awards a life. When time runs out, play continues to the next plot without penalty.
 
 ## Run in a Cloud checkout
 

@@ -1,4 +1,4 @@
-import { exitState } from "./game.js";
+import { exitState, camera, W, H, directions, size, view } from "./game.js";
 const ink = "#080820",
   cream = "#fffce5",
   gold = "#ffce31",
@@ -42,6 +42,55 @@ const sprites = {
     ".rrkkkkkrr.",
     "..kkkkkkk..",
     ".kk.....kk.",
+  ],
+  runner: [
+    "..k.....k..",
+    ".kyk...kyk.",
+    ".kyyyyyyyk.",
+    "kkyykykyykk",
+    "kykkkkkkkyk",
+    ".kkwkkkwkk.",
+    "..kyyyyyk..",
+    ".kyyyyyyyk.",
+    "..kkkkkkk..",
+    ".kk.....kk.",
+  ],
+  moth: [
+    ".w.......w.",
+    "wbw.k.k.wbw",
+    "wbbwkkkwbbw",
+    ".wwkwkwkww.",
+    ".bbkkkkkbb.",
+    "wbbbwkwbbbw",
+    "wbww.k.wwbw",
+    ".w...k...w.",
+  ],
+  remote: [
+    "....w..",
+    "...w...",
+    "..w....",
+    ".wwwww.",
+    ".w...w.",
+    ".w.w.w.",
+    ".wwwww.",
+  ],
+  speed: [
+    "...ww..",
+    "..ww...",
+    "..w....",
+    ".wwwww.",
+    "....w..",
+    "...w...",
+    "..w....",
+  ],
+  shield: [
+    "...w...",
+    ".wwwww.",
+    ".w...w.",
+    ".w...w.",
+    ".w...w.",
+    "..w.w..",
+    "...w...",
   ],
   bomb: [
     ".......y.y.",
@@ -257,9 +306,27 @@ export function painter(canvas) {
     rect(x + 6, y + 6, 11, 10, "#bfc7e4");
     rect(x + 7, y + 7, 5, 2, "#e2edff");
   }
+  const itemColors = {
+    range: coral,
+    capacity: "#386ad0",
+    remote: "#038d9c",
+    speed: "#e48a13",
+    shield: "#9238c5",
+  };
+  function radar(g, left) {
+    const start = 80,
+      width = 8;
+    const mark = (pos, color, height) =>
+      rect(start + (pos % W) * width + 2, 251 - height / 2, 4, height, color);
+    rect(start - 3, 244, W * width + 6, 14, ink);
+    rect(start + (left / size) * width, 246, view * width, 10, "#455581");
+    for (const enemy of g.enemies) mark(enemy.pos, coral, 4);
+    if (!g.bonus && !g.blocks.has(g.exit)) mark(g.exit, gold, 8);
+    mark(g.pos, cream, 6);
+  }
   function flame(g, p, n) {
-    const x = (p % 15) * 24,
-      y = Math.floor(p / 15) * 24;
+    const x = (p % W) * 24,
+      y = Math.floor(p / W) * 24;
     const size = Math.min(10, n + 2, 21 - n);
     for (const [r, color] of [
       [size, coral],
@@ -268,9 +335,9 @@ export function painter(canvas) {
     ]) {
       if (r < 1) continue;
       rect(x + 12 - r, y + 12 - r, 2 * r, 2 * r, color);
-      for (const d of [-15, -1, 1, 15]) {
+      for (const d of directions) {
         if (!g.fire.has(p + d)) continue;
-        const h = d % 15 !== 0;
+        const h = d % W !== 0;
         rect(
           x + 12 + (h ? (d < 0 ? -12 : 0) : -r),
           y + 12 + (h ? -r : d < 0 ? -12 : 0),
@@ -284,16 +351,22 @@ export function painter(canvas) {
       rect(x + ((n * 3 + i * 13) % 23), y + ((n * 5 + i * 7) % 23), 2, 2, gold);
   }
   function board(g, t) {
-    for (let p = 0; p < 165; p++) {
-      const x = (p % 15) * 24,
-        y = Math.floor(p / 15) * 24;
-      rect(x, y, 24, 24, "#30ad4e");
+    const left = camera(g);
+    c.save();
+    c.translate(-left, 0);
+    for (let p = 0; p < W * H; p++) {
+      const x = (p % W) * 24,
+        y = Math.floor(p / W) * 24;
+      if (x + size <= left || x >= left + view * size) continue;
+      rect(x, y, 24, 24, g.bonus ? "#2948a4" : "#30ad4e");
       if (g.walls.has(p)) stone(x, y);
       else if (g.blocks.has(p)) brick(x, y);
       else {
-        if (g.walls.has(p - 15) || g.blocks.has(p - 15))
+        if (g.bonus) {
+          if (p % 3 === 0) spark(x + 11, y + 11, 1, "#5773db");
+        } else if (g.walls.has(p - W) || g.blocks.has(p - W))
           rect(x, y, 24, 3, "#13814a");
-        if (p % 3 === 0) {
+        if (!g.bonus && p % 3 === 0) {
           rect(x + 4, y + 9, 2, 3, "#169445");
           rect(x + 7, y + 7, 2, 4, "#169445");
         }
@@ -304,48 +377,56 @@ export function painter(canvas) {
         else spark(x + 11, y + 11, 2 + (Math.floor(t / 170) % 3), cream);
       }
       if (g.items.has(p)) {
-        rect(
-          x + 2,
-          y + 2,
-          20,
-          20,
-          g.items.get(p) === "range" ? coral : "#386ad0",
-        );
-        sprite("plus", x + 1, y + 6);
+        const key = g.items.get(p);
+        rect(x + 1, y + 1, 22, 22, ink);
+        rect(x + 3, y + 3, 18, 18, itemColors[key]);
+        if (key === "range" || key === "capacity") sprite("plus", x + 1, y + 6);
+        else sprite(key, x + 5, y + 5);
       }
     }
     for (const e of g.enemies)
       sprite(
-        "bug",
-        (e.pos % 15) * 24 + 1,
-        Math.floor(e.pos / 15) * 24 + 3 + Math.round(Math.sin(t / 120)),
+        e.kind === "runner" || e.kind === "moth" ? e.kind : "bug",
+        (e.pos % W) * 24 + 1,
+        Math.floor(e.pos / W) * 24 + 3 + Math.round(Math.sin(t / 120)),
         2,
-        e.hunt,
+        e.kind === "hunter",
         Math.floor(t / 160) % 2 ? -1 : 0,
       );
     for (const b of g.bombs) {
-      const x = (b.pos % 15) * 24,
-        y = Math.floor(b.pos / 15) * 24;
+      const x = (b.pos % W) * 24,
+        y = Math.floor(b.pos / W) * 24;
       sprite("bomb", x + 1, y + 2);
-      spark(
-        x + 17,
-        y + 3,
-        1 + (Math.floor(b.time / (b.time < 30 ? 2 : 5)) % 3),
-        b.time < 30 ? coral : gold,
-      );
+      if (b.time === null) rect(x + 9, y + 12, 6, 4, "#59efff");
+      else
+        spark(
+          x + 17,
+          y + 3,
+          1 + (Math.floor(b.time / (b.time < 30 ? 2 : 5)) % 3),
+          b.time < 30 ? coral : gold,
+        );
     }
     for (const [p, n] of g.fire) flame(g, p, n);
-    const offset = (24 * g.cool) / 7;
+    const offset = (24 * g.cool) / g.stride;
     sprite(
       "gardener",
-      (g.pos % 15) * 24 + 1 - (g.dir % 15 || 0) * offset,
-      Math.floor(g.pos / 15) * 24 -
+      (g.pos % W) * 24 + 1 - (g.dir % W || 0) * offset,
+      Math.floor(g.pos / W) * 24 -
         (g.cool % 3) -
-        Math.trunc((g.dir || 0) / 15) * offset,
+        Math.trunc((g.dir || 0) / W) * offset,
       2,
       false,
       g.cool > 3 ? 1 : 0,
     );
+    if (g.shield || g.grace || g.bonus) {
+      const x = (g.pos % W) * 24 - (g.dir % W) * offset;
+      const y = Math.floor(g.pos / W) * 24 - Math.trunc(g.dir / W) * offset;
+      if (!g.grace || g.grace % 10 < 6)
+        for (const i of [0, 21])
+          for (const j of [0, 21]) rect(x + i, y + j, 3, 3, "#8ffaff");
+    }
+    c.restore();
+    radar(g, left);
     if (g.status !== "Play") {
       rect(0, 0, 360, 264, "#191936b8");
       word(g.status.toUpperCase(), 92, 6, gold);
