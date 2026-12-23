@@ -33,6 +33,8 @@ try {
   page.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.url());
   });
+  const startTime = Date.now();
+  await page.clock.install({ time: new Date(startTime) });
   await page.goto(process.env.GAME_URL || "http://localhost:3000/");
   const expectText = (id, value) =>
     page.waitForFunction(
@@ -41,8 +43,37 @@ try {
       { timeout: 5000 },
     );
   await expectText("level", "01");
-  await page.locator("#start").click();
-  await expectText("goal", "Buds left · 1");
+  // Fix the patrol phase while sending normal keys through the page.
+  await page.clock.pauseAt(new Date(startTime + 60000));
+  await page.keyboard.press("Enter");
+  const keys = {
+    r: "ArrowRight",
+    l: "ArrowLeft",
+    u: "ArrowUp",
+    d: "ArrowDown",
+    b: "Space",
+  };
+  async function play(sequence) {
+    for (const key of sequence) {
+      if (key !== ".") await page.keyboard.press(keys[key]);
+      await page.clock.runFor(200);
+    }
+  }
+  const checkGoal = async (text) =>
+    assert.equal(await page.locator("#goal").textContent(), text);
+  await play("r");
+  await checkGoal("Enemies: 2 · Exit hidden");
+  await play("bld.........urrr");
+  await checkGoal("Enemies: 2 · Exit locked");
+  assert.equal(await page.locator("#level").textContent(), "01");
+  // Break through the center row, then trap the hunter below it.
+  await play("lddddbuul........rddbuul........");
+  await checkGoal("Enemies: 1 · Exit locked");
+  // Time the blast for the red patrol's return, then walk back to the gate.
+  await play("rddrrrr............blll.........");
+  await checkGoal("Exit open!");
+  await play("luuuur");
+  await page.clock.resume();
   const press = async (key) => {
     await page.keyboard.press(key);
     await page.waitForTimeout(210);
@@ -53,13 +84,6 @@ try {
   assert.equal(await page.evaluate(() => window.audible()), false);
   await page.locator("#sound").click();
   await page.waitForFunction(() => window.audible(), null, { timeout: 5000 });
-  await press("Space");
-  await press("ArrowRight");
-  await press("ArrowDown");
-  await expectText("goal", "Gate open!");
-  await page.waitForTimeout(450);
-  await press("ArrowDown");
-  await press("ArrowLeft");
   await expectText("level", "02");
   await press("p");
   await expectText("goal", "Paused");

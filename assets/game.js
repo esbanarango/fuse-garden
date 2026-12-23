@@ -2,7 +2,7 @@ export const directions = [1, -1, 15, -15];
 export function game(level = 1) {
   const walls = new Set(),
     blocks = new Set();
-  const flowers = new Set([18, 118, 106, 28, 112, 82].slice(0, level));
+  const exit = [19, 80, 53, 121, 97, 41][level - 1];
   let seed = level * 755;
   for (let i = 0; i < 165; i++) {
     const x = i % 15,
@@ -18,11 +18,11 @@ export function game(level = 1) {
       walls.add(i);
     else if (
       seed % 100 < 28 &&
-      ![16, 17, 31, 32, 46, 47, 48, 117, 116, 108, 107, 27, 26].includes(i) &&
-      !flowers.has(i)
+      ![16, 17, 31, 32, 46, 47, 48, 117, 116, 108, 107, 27, 26, 18].includes(i)
     )
       blocks.add(i);
   }
+  blocks.add(exit);
   blocks.add(49);
   blocks.add(76);
   const enemies = [117, 108, 27, 73, 114, 56]
@@ -33,13 +33,12 @@ export function game(level = 1) {
     level,
     walls,
     blocks,
-    flowers,
+    exit,
     enemies,
     items: new Map(),
     fire: new Map(),
     bombs: [],
     pos: 16,
-    exit: 46,
     time: 6000,
     lives: 3,
     range: 2,
@@ -49,6 +48,10 @@ export function game(level = 1) {
     cool: 0,
     age: 0,
   };
+}
+export function exitState(g) {
+  if (g.blocks.has(g.exit)) return "hidden";
+  return g.enemies.length ? "locked" : "open";
 }
 function open(g, p) {
   return (
@@ -125,7 +128,6 @@ export function step(g, d) {
     t === 1 ? g.fire.delete(p) : g.fire.set(p, t - 1);
   for (const b of [...g.bombs])
     if (--b.time <= 0 && g.bombs.includes(b)) blast(g, b);
-  for (const p of g.fire.keys()) if (g.flowers.delete(p)) g.score += 250;
   const hit = () => g.enemies.some((e) => e.pos === g.pos);
   const burn = () => {
     g.enemies = g.enemies.filter((e) => {
@@ -145,7 +147,7 @@ export function step(g, d) {
     g.items.delete(g.pos);
     g.score += 50;
   }
-  if (g.pos === g.exit && !g.flowers.size) {
+  if (g.pos === g.exit && exitState(g) === "open") {
     g.score += Math.ceil(g.time / 50) * 5;
     if (g.level === 6) g.status = "In bloom";
     else restart(g, true);

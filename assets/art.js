@@ -1,3 +1,4 @@
+import { exitState } from "./game.js";
 const ink = "#080820",
   cream = "#fffce5",
   gold = "#ffce31",
@@ -297,13 +298,11 @@ export function painter(canvas) {
           rect(x + 7, y + 7, 2, 4, "#169445");
         }
       }
-      if (p === g.exit) {
+      if (p === g.exit && exitState(g) !== "hidden") {
         sprite("gate", x + 1, y + 2);
-        if (g.flowers.size) rect(x + 4, y + 12, 15, 4, coral);
+        if (exitState(g) === "locked") rect(x + 4, y + 12, 15, 4, coral);
         else spark(x + 11, y + 11, 2 + (Math.floor(t / 170) % 3), cream);
       }
-      if (g.flowers.has(p))
-        sprite("bud", x + 1, y + 2 + Math.round(Math.sin(t / 220)));
       if (g.items.has(p)) {
         rect(
           x + 2,

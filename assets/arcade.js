@@ -1,4 +1,4 @@
-import { game, move, plant, step } from "./game.js";
+import { game, move, plant, step, exitState } from "./game.js";
 import { painter } from "./art.js";
 
 import { soundChip } from "./music.js";
@@ -104,7 +104,7 @@ export function mount(root) {
     on($(id), "click", () => action(key));
   function tick() {
     const { level, lives, score, status } = g,
-      buds = g.flowers.size,
+      gate = exitState(g),
       n = g.bombs.length;
     step(g, held);
     if (g.lives !== lives) {
@@ -116,7 +116,7 @@ export function mount(root) {
     } else if (status !== g.status && g.status === "In bloom") audio.cue("win");
     else {
       if (g.bombs.length < n) audio.cue("blast");
-      if (buds > g.flowers.size) audio.cue("bloom");
+      if (gate !== exitState(g)) audio.cue("bloom");
       else if (g.score > score && g.bombs.length === n) audio.cue("item");
     }
   }
@@ -131,7 +131,7 @@ export function mount(root) {
       lag -= 20;
     }
     audio.music(
-      g.status === "Play" ? (g.flowers.size ? "music" : "gate") : null,
+      g.status === "Play" ? (exitState(g) === "open" ? "gate" : "music") : null,
     );
     draw(g, t);
     show("level", String(g.level).padStart(2, "0"));
@@ -151,12 +151,12 @@ export function mount(root) {
     show(
       "goal",
       g.status === "Title"
-        ? "Blast the pink buds, then reach the gate."
+        ? "Defeat all enemies. Blast bricks to find the exit."
         : g.status !== "Play"
           ? g.status
-          : g.flowers.size
-            ? "Buds left · " + g.flowers.size
-            : "Gate open!",
+          : exitState(g) === "open"
+            ? "Exit open!"
+            : "Enemies: " + g.enemies.length + " · Exit " + exitState(g),
     );
     show(
       "tools",

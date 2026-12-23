@@ -1,6 +1,6 @@
 # Fuse Garden
 
-A single-player browser arcade game. Wake every pink bud with a blast and walk through the gold gate before time runs out. Six plots, three lives, two minutes per attempt.
+A single-player browser arcade game. Defeat every enemy, blast the brick hiding the exit and step through the open gate before time runs out. Six plots, three lives, two minutes per attempt.
 
 ## Play
 
@@ -13,9 +13,9 @@ A single-player browser arcade game. Wake every pink bud with a blast and walk t
 | M | Toggle sound |
 | R | Return to title and clear the run |
 
-Touch devices have direction and bomb buttons. Switching windows pauses play. On the first plot, plant immediately, step right and down, and wait for the flames to disappear. Step down and left to leave.
+Touch devices have direction and bomb buttons. Switching windows pauses play. Each plot has one hidden exit. You can find it before or after defeating the enemies. A red bar means the exit is still locked. When it sparkles, step on it to advance.
 
-Hedges stop blasts. A wooden crate breaks and stops that arm of the explosion. Fire can set off other bombs. Red beetles patrol, purple ones seek you out. Defeating them is optional. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Upgrades carry between plots. Contact, fire or timeout costs one life and resets the plot. Earn 10 per crate, 50 per upgrade, 100 per beetle, 250 per bud and five per remaining second at the gate.
+Stone stops blasts. A brick breaks and stops that arm of the explosion. Fire can set off other bombs. Red beetles patrol, purple ones seek you out. Trap them in a blast. Walk over a red plus for extra range or a blue plus for another simultaneous bomb. Upgrades carry between plots. Contact, fire or timeout costs one life and resets the plot. Earn 10 per brick, 50 per upgrade, 100 per beetle and five per remaining second at the gate.
 
 ## Run in a Cloud checkout
 
@@ -54,6 +54,6 @@ The deployment branch is `gh-pages`. Select **Settings → Pages → Deploy from
 
 ## Picture and sound
 
-The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a faster variation when the last bud opens. M or the sound button mutes both music and effects.
+The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a faster variation when the exit opens. M or the sound button mutes both music and effects.
 
 Reference research included [NESdev's APU basics](https://www.nesdev.org/wiki/APU_basics), [the 1985 soundtrack cue listing](https://www.youtube.com/watch?v=yUkdlD4E5Hk) and [the NES gameplay description](https://www.gamesdatabase.org/game/nintendo-nes/bomberman.aspx). Fuse Garden uses original compositions and synthesized cues, with no imported recordings or sprite sheets.
