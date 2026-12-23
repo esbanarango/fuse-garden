@@ -1,6 +1,6 @@
 export const W = 29,
   H = 13,
-  view = 15,
+  view = 16,
   size = 24;
 export const tile = (x, y) => y * W + x;
 export const directions = [1, -1, W, -W];

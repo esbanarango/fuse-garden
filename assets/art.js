@@ -121,18 +121,30 @@ const font = {
   " ": "00000000",
 };
 export function painter(canvas) {
-  canvas.width = 360;
+  canvas.width = view * size;
   canvas.height = H * size + 36;
   const c = canvas.getContext("2d");
   function rect(x, y, w, h, color) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   }
-  function pixels(rows, x, y, s = 2) {
+  // Round shared column boundaries to keep narrow sprites crisp at every camera offset.
+  function pixels(rows, x, y, s = 2, width = rows[0].length * s) {
+    const pitch = width / rows[0].length;
+    const left = Math.round(x + (rows[0].length * s - width) / 2);
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
         const color = palette[row[i]];
-        if (color) rect(x + i * s, y + j * s, s, s, color);
+        if (color) {
+          const edge = Math.round(i * pitch);
+          rect(
+            left + edge,
+            y + j * s,
+            Math.round((i + 1) * pitch) - edge,
+            s,
+            color,
+          );
+        }
       }
     });
   }
@@ -157,8 +169,8 @@ export function painter(canvas) {
     if (kind === "pod" && bob < 1) {
       rows.splice(2, 1);
       rows[1] = "..ggkkkkgg..";
-      pixels(rows, x, y + s, s);
-    } else pixels(rows, x, y - bob, s);
+      pixels(rows, x, y + s, s, s * 10.5);
+    } else pixels(rows, x, y - bob, s, s * 10.5);
   }
   function word(text, y, s, color) {
     for (const [off, pad, tint] of [
@@ -171,7 +183,10 @@ export function painter(canvas) {
           for (let a = 0; a < 4; a++)
             if (parseInt(v, 16) & (8 >> a))
               rect(
-                180 - ((text.length * 5 - 1) * s) / 2 + (5 * i + a) * s - pad,
+                canvas.width / 2 -
+                  ((text.length * 5 - 1) * s) / 2 +
+                  (5 * i + a) * s -
+                  pad,
                 y + j * s - pad + off,
                 s + 2 * pad,
                 s + 2 * pad,
@@ -182,7 +197,7 @@ export function painter(canvas) {
     }
   }
   function lettering(text, top, scale, colors) {
-    const left = 180 - ((text.length * 6 - 1) * scale) / 2;
+    const left = canvas.width / 2 - ((text.length * 6 - 1) * scale) / 2;
     for (const [dy, pad, tint] of [
       [6, 3, ink],
       [3, 2, "#a62a38"],
@@ -212,7 +227,7 @@ export function painter(canvas) {
     rect(x - size, y, size * 2 + 2, 2, color);
     rect(x, y - size, 2, size * 2 + 2, color);
   }
-  const gray = "#a8a8a8",
+  const gray = "#adadad",
     shadow = "#535353";
   function brick(x, y) {
     rect(x, y, 24, 24, ink);
@@ -227,7 +242,7 @@ export function painter(canvas) {
     }
   }
   function hud(g) {
-    rect(0, 0, 360, 36, gray);
+    rect(0, 0, canvas.width, 36, gray);
     function label(x, text, color = cream) {
       for (const [off, tint] of [
         [2, ink],
@@ -246,14 +261,14 @@ export function painter(canvas) {
       "TIME " + String(time).padStart(3, "0"),
       time <= 10 ? gold : cream,
     );
-    label(121, String(g.score).padStart(6, "0"));
-    label(209, g.bonus ? "BONUS" : "P " + String(g.level).padStart(2, "0"));
-    label(280, "LIFE " + g.lives);
+    label(129, String(g.score).padStart(6, "0"));
+    label(225, g.bonus ? "BONUS" : "P " + String(g.level).padStart(2, "0"));
+    label(304, "LIFE " + g.lives);
   }
   function title(t) {
-    rect(0, 0, 360, 264, ink);
+    rect(0, 0, canvas.width, 264, ink);
     for (let i = 0; i < 56; i++) {
-      const x = (i * 137 + 13) % 360,
+      const x = (i * 137 + 13) % canvas.width,
         y = ((i * i * 31 + 7 * i + 11) % 250) - 64;
       const bright = (Math.floor(t / 260) + i) % 7 === 0;
       spark(x, y, bright ? 2 : 0, bright ? cream : "#515ca8");
@@ -262,11 +277,11 @@ export function painter(canvas) {
       rect(
         0,
         151 + j * 19,
-        360,
+        canvas.width,
         19,
         ["#101344", "#182668", "#3441a3", "#5764c0"][j],
       );
-    for (let x = 0; x < 360; x += 4) {
+    for (let x = 0; x < canvas.width; x += 4) {
       const y =
         4 * Math.round(48 + 5 * Math.sin(x / 28) + 3 * Math.cos(x / 12));
       rect(x, y, 4, 240 - y, "#23307a");
@@ -293,15 +308,16 @@ export function painter(canvas) {
       "#4394ff",
       "#4570ed",
     ]);
-    for (const x of [34, 324])
+    for (const x of [34, canvas.width - 36])
       spark(x, -17, Math.floor(t / 220) % 2 ? 4 : 6, gold);
-    for (let x = 0; x < 360; x += 24) brick(x, 240);
-    rect(0, 236, 360, 4, "#85ea65");
-    for (const x of [5, 34, 300, 331]) sprite("bud", x, 215);
-    pixels(hero(1, [3, 1, 4, 2][Math.floor(t / 95) % 4]), 72, 197, 3);
-    actor("pod", 250, 200, t, 3);
-    sprite("bomb", 165, 207, 3);
-    spark(190, 207, (Math.floor(t / 110) % 3) + 1, gold);
+    for (let x = 0; x < canvas.width; x += 24) brick(x, 240);
+    rect(0, 236, canvas.width, 4, "#85ea65");
+    for (const x of [5, 34, canvas.width - 60, canvas.width - 29])
+      sprite("bud", x, 215);
+    pixels(hero(1, [3, 1, 4, 2][Math.floor(t / 95) % 4]), 84, 197, 3, 27);
+    actor("pod", 262, 200, t, 3);
+    sprite("bomb", 177, 207, 3);
+    spark(202, 207, (Math.floor(t / 110) % 3) + 1, gold);
   }
   function stone(x, y) {
     rect(x, y, 24, 24, ink);
@@ -319,7 +335,7 @@ export function painter(canvas) {
     shield: "#9238c5",
   };
   function radar(g, left) {
-    const start = (360 - W * 8) / 2,
+    const start = (canvas.width - W * 8) / 2,
       width = 8;
     const mark = (pos, color, height) =>
       rect(
@@ -396,7 +412,7 @@ export function painter(canvas) {
         const squashed = rows
           .filter((_, i) => i % 3 !== 0)
           .map((row) => (age % 4 < 2 ? row.replace(/[^.k]/g, "w") : row));
-        pixels(squashed, x - 12, y - 5 + age);
+        pixels(squashed, x - 12, y - 5 + age, 2, 21);
       }
       for (let i = 0; i < 8; i++) {
         const theta = (i * Math.PI) / 4,
@@ -420,7 +436,7 @@ export function painter(canvas) {
       const x = (p % W) * 24,
         y = Math.floor(p / W) * 24;
       if (x + size <= left || x >= left + view * size) continue;
-      rect(x, y, 24, 24, g.bonus ? "#2948a4" : "#478800");
+      rect(x, y, 24, 24, g.bonus ? "#2948a4" : "#378500");
       if (g.walls.has(p)) stone(x, y);
       else if (g.blocks.has(p)) brick(x, y);
       else {
@@ -490,6 +506,8 @@ export function painter(canvas) {
         2 -
         (crouch ? -2 : phase >= 3 ? 2 : 0) -
         Math.trunc(g.dir / W) * offset,
+      2,
+      19,
     );
     if (g.shield || g.grace || g.bonus) {
       const x = (g.pos % W) * 24 - (g.dir % W) * offset;
@@ -503,7 +521,7 @@ export function painter(canvas) {
     c.translate(0, 36);
     radar(g, left);
     if (g.status !== "Play") {
-      rect(0, 0, 360, H * size, "#191936b8");
+      rect(0, 0, canvas.width, H * size, "#191936b8");
       word(g.status.toUpperCase(), 92, 6, gold);
     }
     c.restore();
@@ -511,7 +529,7 @@ export function painter(canvas) {
   return (g, t) => {
     if (g.status !== "Title") return board(g, t);
     c.save();
-    rect(0, 0, 360, canvas.height, ink);
+    rect(0, 0, canvas.width, canvas.height, ink);
     c.translate(0, canvas.height - 264);
     title(t);
     c.restore();

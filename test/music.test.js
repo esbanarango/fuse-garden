@@ -33,7 +33,8 @@ test("music and cues have headroom, changing samples and silent endpoints", () =
 });
 test("main score leaves a rest before the second phrase", () => {
   const samples = render("music");
+  assert.equal(samples.length, rate * 15);
   assert(
-    samples.slice(rate * 3.83, rate * 3.99).every((x) => Math.abs(x) < 0.0001),
+    samples.slice(rate * 3.6, rate * 3.74).every((x) => Math.abs(x) < 0.0001),
   );
 });

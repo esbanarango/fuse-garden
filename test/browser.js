@@ -70,6 +70,8 @@ run: try {
   const checkGoal = async (text) =>
     assert.equal(await page.locator("#goal").textContent(), text);
   await play("r");
+  const screen = await page.locator("canvas").boundingBox();
+  assert(Math.abs(screen.width / screen.height - 8 / 7) < 0.001);
   assert.deepEqual(
     await page
       .locator("canvas")
@@ -78,7 +80,20 @@ run: try {
         c.height,
         ...c.getContext("2d").getImageData(0, 0, 1, 1).data,
       ]),
-    [360, 348, 168, 168, 168, 255],
+    [384, 348, 173, 173, 173, 255],
+  );
+  // A stationary pod occupies 21 columns within its lane. The field surrounds it.
+  assert.deepEqual(
+    await page.locator("canvas").evaluate((c) => {
+      const ctx = c.getContext("2d");
+      const lane = ctx.getImageData(120, 126, 24, 30).data;
+      const columns = new Set();
+      for (let i = 0; i < lane.length; i += 4)
+        if (lane[i] !== 55 || lane[i + 1] !== 133 || lane[i + 2] !== 0)
+          columns.add((i / 4) % 24);
+      return [columns.size, ...ctx.getImageData(35, 109, 1, 1).data];
+    }),
+    [21, 55, 133, 0, 255],
   );
   await checkGoal("Enemies: 6 · Exit hidden");
   // Pick up range with timed bombs, then break into the far half.
@@ -88,11 +103,11 @@ run: try {
   await play("r..lblllddddldbu.ul.uurrrbrrrrrdrburrrrrlbruurrrrrrrrbdddrdl");
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
-      const pixels = c.getContext("2d").getImageData(64, 330, 232, 1).data;
+      const pixels = c.getContext("2d").getImageData(76, 330, 232, 1).data;
       for (let i = 0; i < 232; i++) if (pixels[i * 4] === 69) return i;
       return -1;
     });
-  assert.equal(await radarStart(), 112);
+  assert.equal(await radarStart(), 104);
   await play("rrbdd");
   await checkGoal("Enemies: 1 · Exit hidden");
   await play("rrur..");
@@ -135,7 +150,7 @@ run: try {
   await page.waitForFunction(() => !window.audible(), null, { timeout: 5000 });
   assert.deepEqual(
     await page.evaluate(() => window.loops.map(Math.round)),
-    [16, 13, 11, 16],
+    [15, 13, 11, 15],
   );
   await press("r");
   await expectText("level", "01");

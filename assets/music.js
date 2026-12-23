@@ -1,4 +1,4 @@
-// Original eight-bar garden tune. Each step is a sixteenth note at 120 BPM.
+// Original eight-bar garden tune. Each step is a sixteenth note at 128 BPM.
 export const rate = 24000;
 const bonusBars = [
   [48, 76, 79, 81, 0, 79, 76, 72, 74],
@@ -42,17 +42,17 @@ function wave(phase, shape) {
 // Sprout March. Each pair is a pitch and its length in sixteenth notes.
 // The second pulse answers the lead in the gaps.
 const march = [
-  [50, [74, 2, 81, 1, 0, 1, 78, 2, 74, 2, 0, 2, 76, 1, 78, 1, 81, 4]],
+  [50, [78, 1, 81, 1, 86, 2, 0, 1, 81, 1, 78, 2, 76, 2, 0, 1, 74, 1, 78, 4]],
   [45, [73, 2, 76, 1, 0, 1, 81, 2, 83, 1, 81, 1, 76, 3, 73, 1, 74, 2, 0, 2]],
-  [47, [74, 2, 83, 1, 0, 1, 78, 2, 74, 2, 0, 2, 78, 1, 81, 1, 83, 4]],
+  [47, [78, 1, 83, 1, 86, 2, 0, 1, 83, 1, 78, 2, 81, 2, 0, 1, 78, 1, 83, 4]],
   [43, [79, 2, 78, 2, 76, 1, 74, 1, 71, 2, 0, 2, 74, 2, 79, 2, 0, 2]],
-  [50, [86, 2, 81, 1, 0, 1, 78, 2, 81, 2, 0, 2, 83, 1, 85, 1, 86, 4]],
+  [50, [86, 1, 81, 1, 78, 2, 0, 1, 81, 1, 86, 2, 88, 2, 0, 1, 86, 1, 81, 4]],
   [42, [85, 2, 81, 2, 78, 3, 73, 1, 78, 2, 76, 2, 73, 2, 0, 2]],
   [43, [79, 2, 83, 1, 0, 1, 86, 2, 83, 2, 79, 3, 78, 1, 76, 2, 74, 2]],
   [45, [73, 2, 76, 1, 81, 1, 85, 3, 81, 1, 0, 2, 76, 2, 73, 2, 0, 2]],
 ];
 function marchTheme(data) {
-  const beat = 0.125;
+  const beat = 60 / 128 / 4;
   march.forEach(([root, melody], bar) => {
     let tick = bar * 16;
     for (let j = 0; j < melody.length; j += 2) {
@@ -63,8 +63,8 @@ function marchTheme(data) {
           data,
           tick * beat,
           pitch - 12,
-          beat * (span === 1 ? 0.62 : Math.min(1.75, span - 0.6)),
-          0.25,
+          beat * (span === 1 ? 0.77 : Math.min(1.65, span - 0.6)),
+          0.26,
           span === 1 ? "thin" : "lead",
         );
       else if (span >= 2 && tick % 16 < 14)
@@ -77,17 +77,17 @@ function marchTheme(data) {
         data,
         t,
         root + [0, 7, 12, 7][i] - 12,
-        beat * (i % 2 ? 1.15 : 2.1),
-        0.185,
+        beat * (i % 2 ? 1.05 : 1.85),
+        0.112,
         "bass",
       );
       if (i !== 3)
         note(
           data,
           t + 2 * beat,
-          root + [12, 19, 12, 24][i],
+          root + [12, 19, 24][i],
           beat * 0.76,
-          0.085,
+          0.097,
           "pulse",
         );
       noise(
@@ -124,7 +124,7 @@ function compose(data, gate, bonus) {
         time,
         root + 12 + [0, 7, 12, 7][Math.floor(i / 4) % 4],
         beat * 0.68,
-        0.085,
+        0.097,
         "pulse",
       );
     if (i % 2 === 0)
@@ -178,7 +178,7 @@ export function render(name) {
   if (name === "music" || name === "gate" || name === "bonus") {
     const gate = name === "gate";
     const data = new Float32Array(
-      rate * (name === "bonus" ? 11.2 : gate ? 12.8 : 16),
+      rate * (name === "bonus" ? 11.2 : gate ? 12.8 : 15),
     );
     compose(data, gate, name === "bonus");
     // Roll off the hard upper harmonics and leave air between phrases.

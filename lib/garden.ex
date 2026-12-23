@@ -52,7 +52,7 @@ defmodule Garden.Arcade do
     <section>
     <div class="hud"><span>Plot <b id="level"></b></span><span>Score <b id="score"></b></span><span>Time <b id="time"></b></span><span id="lives"></span></div>
     <article>
-    <canvas width="360" height="264" aria-label="Garden game board"></canvas>
+    <canvas width="384" height="348" aria-label="Garden game board"></canvas>
     <button id="start">▶ Start game</button>
     </article>
     <footer><span id="goal" aria-live="polite">Defeat all enemies. Blast bricks to find the exit.</span><span id="tools"></span></footer>

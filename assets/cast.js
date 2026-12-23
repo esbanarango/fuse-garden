@@ -7,6 +7,7 @@ export const palette = {
   d: "#007850",
   y: "#ffda42",
   o: "#fc8630",
+  c: "#fd8171",
   f: "#ffd49c",
   b: "#3470fc",
   r: "#ff4438",
@@ -113,15 +114,15 @@ const bugs = {
   pod: [
     "...gg..gg...",
     "...kdggdk...",
-    "..kkkookkk..",
-    ".kowwoooork.",
-    "kowooooooork",
-    "koookookoook",
-    "kyookookooyk",
-    "kroooooooork",
-    ".krokkkkork.",
+    "..kkkcckkk..",
+    ".kcwwccccrk.",
+    "kcwcccccccrk",
+    "kccckcckccck",
+    "kycckcckccyk",
+    "krccccccccrk",
+    ".krckkkkcrk.",
     "..krrrrrrk..",
-    "...kkookk...",
+    "...kkcckk...",
     ".....kk.....",
   ],
 
@@ -185,8 +186,8 @@ const bugs = {
 export function pest(kind, phase, dir = 0) {
   const rows = [...bugs[kind]];
   if (kind === "pod" && Math.abs(dir) === 1) {
-    rows[5] = "kooookookook";
-    rows[6] = "kyoookookoyk";
+    rows[5] = "kcccckcckcck";
+    rows[6] = "kyccckcckcyk";
     if (dir < 0) {
       rows[5] = mirror([rows[5]])[0];
       rows[6] = mirror([rows[6]])[0];
@@ -206,7 +207,7 @@ export function pest(kind, phase, dir = 0) {
     case "pod":
       rows[0] = "..gg....gg..";
       rows[1] = "...ggkkgg...";
-      rows[8] = ".krooooorrk.";
+      rows[8] = ".krcccccrrk.";
       rows[9] = "..krrkkrrk..";
       rows[10] = "..kkkyykkk..";
       rows[11] = "...kk..kk...";

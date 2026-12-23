@@ -22,14 +22,14 @@ function take(g, item) {
 test("camera follows movement between edges", () => {
   const g = game();
   assert.equal(camera(g), 0);
-  g.pos = tile(7, 5);
+  g.pos = tile(8, 5);
   g.blocks.delete(g.pos);
   move(g, 1);
   assert.equal(camera(g), 0);
   step(g);
   assert(camera(g) > 0 && camera(g) < 24);
   g.pos = tile(W - 2, 5);
-  assert.equal(camera(g), (W - 15) * 24);
+  assert.equal(camera(g), (W - 16) * 24);
 });
 test("remote waits, fires in order and still chains", () => {
   const g = game();
@@ -181,7 +181,7 @@ test("a newly planted bomb turns a beetle back before it crosses", () => {
 test("opening garden has four visible pests and an exit beyond the first screen", () => {
   const g = game();
   assert(g.exit % W > 15 && g.blocks.has(g.exit));
-  assert.equal(g.enemies.filter((e) => e.pos % W < 15).length, 4);
+  assert.equal(g.enemies.filter((e) => e.pos % W < 16).length, 4);
   assert.equal(g.enemies.length, 6);
 });
 test("reversing mid-step preserves coordinates and bombs fall underfoot", () => {

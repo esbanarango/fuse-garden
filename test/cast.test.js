@@ -41,3 +41,8 @@ test("ground enemies face into their horizontal turns", () => {
         check(pest(kind, phase, 1), 12),
       );
 });
+test("pods have a dedicated coral fill without recoloring boots", () => {
+  assert.equal(palette.c, "#fd8171");
+  assert(pest("pod", 0).join("").includes("c"));
+  assert(!hero(W, 0).join("").includes("c"));
+});

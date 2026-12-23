@@ -28,3 +28,6 @@ Check that the first plot requires a breach, reserves the radio for plot two and
 
 ## Enemy progression and exit alarm
 Check each starting roster and bonus pool. Test uncovering a gate, overlapping fire, the alarm, reinforcement dispersal and unlocking again. Play both the safe route and the deliberate second hit through Chromium on the published site.
+
+## Screen and mix
+Verify 16 visible columns, camera boundaries, radar and narrow touch layout. Measure on-screen actor widths at equal display height, check the field and pod colors, and compare the first 35 seconds of mixed audio. Test the new 15-second theme, stage progression and alarm.
