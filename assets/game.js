@@ -62,14 +62,28 @@ function terrain(level, bonus) {
   }
   if (level === 1 && !bonus) {
     for (let x = 11; x <= 24; x++) blocks.delete(tile(x, 5));
+    // Break the long eastbound sprint into smaller loops with multiple breach points.
+    for (const [x, y] of [
+      [12, 1],
+      [13, 2],
+      [14, 3],
+      [14, 5],
+      [15, 6],
+      [16, 7],
+      [16, 9],
+      [15, 10],
+    ])
+      blocks.add(tile(x, y));
     blocks.add(tile(20, 5));
+    blocks.add(tile(7, 5));
+    blocks.delete(tile(17, 8));
+    blocks.delete(tile(17, 9));
     for (const x of [7, 13, 19, 25])
       for (let y = 8; y <= 11; y++) blocks.delete(tile(x, y));
     for (let x = 2; x < 27; x++) if (x % 7) blocks.delete(tile(x, 11));
     blocks.delete(tile(17, 6));
-    blocks.delete(tile(16, 7));
     blocks.delete(tile(18, 7));
-    blocks.add(tile(15, 7));
+    blocks.add(tile(14, 11));
     blocks.add(tile(19, 7));
   }
   return { walls, blocks };
@@ -80,13 +94,15 @@ export function game(level = 1, bonus = false) {
   const drops = new Map();
   if (!bonus) {
     blocks.add(exit);
-    for (const [x, y, key] of [
-      [4, 3, "range"],
-      [1, 5, "capacity"],
-      [10, 5, "remote"],
-      [6, 1, "speed"],
-      [13, 3, "shield"],
-    ]) {
+    for (const [x, y, key] of level === 1
+      ? [[10, 5, "range"]]
+      : [
+          [4, 3, level === 2 ? "remote" : "range"],
+          [1, 5, "capacity"],
+          [10, 5, level === 2 ? "range" : "remote"],
+          [6, 1, "speed"],
+          [13, 3, "shield"],
+        ]) {
       drops.set(tile(x, y), key);
       blocks.add(tile(x, y));
     }
@@ -127,6 +143,7 @@ export function game(level = 1, bonus = false) {
     status: "Play",
     cool: 0,
     stride: 14,
+    planted: 0,
     age: 0,
   };
 }
@@ -168,8 +185,10 @@ function underfoot(g) {
 }
 export function plant(g) {
   const pos = underfoot(g);
-  if (g.status === "Play" && g.bombs.length < g.capacity && open(g, pos))
+  if (g.status === "Play" && g.bombs.length < g.capacity && open(g, pos)) {
     g.bombs.push({ pos, time: g.remote ? null : 120 });
+    g.planted = 7;
+  }
 }
 export function detonate(g) {
   if (g.status !== "Play" || !g.remote) return;
@@ -212,7 +231,14 @@ function chooseTurn(g, e) {
   const distance = (p) =>
     Math.abs((p % W) - (g.pos % W)) +
     Math.abs(Math.floor(p / W) - Math.floor(g.pos / W));
-  if (e.kind === "hunter" || e.kind === "moth")
+  // Hunters track nearby footsteps. Farther away they keep patrolling.
+  if (e.kind === "hunter") e.alert = distance(e.pos) <= 5;
+  if (e.kind === "bug" && choices.length > 2) {
+    e.turns = (e.turns ?? 0) + 1;
+    if (e.turns % 2 === 0)
+      return choices.find((d) => Math.abs(d) !== Math.abs(e.dir));
+  }
+  if (e.alert || e.kind === "moth")
     choices.sort((a, b) => distance(e.pos + a) - distance(e.pos + b));
   else if (choices.includes(e.dir)) choices.unshift(e.dir);
   else if (choices.length > 1 && choices[0] === -e.dir) choices.shift();
@@ -264,7 +290,7 @@ function transition(g, death = false) {
 function burn(g) {
   g.enemies = g.enemies.filter((e) => {
     if (!g.fire.has(e.pos)) return true;
-    g.pops.push({ pos: e.pos, age: 0 });
+    g.pops.push({ pos: e.pos, age: 0, kind: e.kind, dir: e.dir });
     g.score += g.bonus ? 300 : 100;
     return false;
   });
@@ -314,6 +340,7 @@ function walk(g, d) {
 export function step(g, d) {
   if (g.status !== "Play") return;
   g.age++;
+  if (g.planted) g.planted--;
   g.pops = g.pops.filter((p) => ++p.age < 23);
   g.rubble = g.rubble.filter((p) => ++p.age < 16);
   g.time--;

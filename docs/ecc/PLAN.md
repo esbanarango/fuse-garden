@@ -22,3 +22,6 @@ Test a deeper hidden gate, more visible enemies, mid-step reversal and bomb posi
 
 ## Corridor movement
 Test mid-lane stops, assisted turns, pod dispersal, starter range and flame duration. Verify the new hat, stride and blast frames in Chromium. Run through the first garden, remote detonation, bonus and reset with held keys on Phoenix and Pages.
+
+## Opening pace
+Check that the first plot requires a breach, reserves the radio for plot two and shows a hunter alert at close range. Test four walking poses per direction and horizontal enemy facings. Use ordinary keyboard and touch input through plot one, the bonus and plot two's first remote detonation.

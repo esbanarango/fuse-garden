@@ -22,6 +22,7 @@ test("camera follows movement between edges", () => {
   const g = game();
   assert.equal(camera(g), 0);
   g.pos = tile(7, 5);
+  g.blocks.delete(g.pos);
   move(g, 1);
   assert.equal(camera(g), 0);
   step(g);
@@ -77,7 +78,7 @@ test("each main plot has reachable drops, enemies and exit after blasting", () =
       seen = new Set([g.pos]);
     for (const p of seen)
       for (const d of directions) if (!g.walls.has(p + d)) seen.add(p + d);
-    assert.equal(g.drops.size, 5);
+    assert.equal(g.drops.size, i === 1 ? 1 : 5);
     for (const p of g.drops.keys()) {
       assert(seen.has(p) && g.blocks.has(p));
       assert.notEqual(p, g.exit);
@@ -182,7 +183,7 @@ test("opening garden has four visible pests and an exit beyond the first screen"
 });
 test("reversing mid-step preserves coordinates and bombs fall underfoot", () => {
   const g = game();
-  g.pos = tile(7, 5);
+  g.pos = tile(8, 5);
   move(g, 1);
   tick(g, 4);
   const x = camera(g);
@@ -194,7 +195,7 @@ test("reversing mid-step preserves coordinates and bombs fall underfoot", () => 
   move(g, 1);
   tick(g, 2);
   plant(g);
-  assert.equal(g.bombs[0].pos, tile(7, 5));
+  assert.equal(g.bombs[0].pos, tile(8, 5));
   move(g, -1);
   assert.equal(g.dir, 1);
 });
@@ -231,4 +232,28 @@ test("starter blast reaches one cell after 120 ticks and fades after 23", () => 
   assert.equal(g.fire.size, 3);
   tick(g, 23);
   assert(!g.fire.size);
+});
+test("opening garden teaches timed bombs before the radio arrives", () => {
+  const g = game();
+  assert.deepEqual([...g.drops.values()], ["range"]);
+  assert([...g.drops.keys()][0] % W >= 9);
+  assert.equal(game(2).drops.get(tile(4, 3)), "remote");
+  const seen = new Set([g.pos]);
+  for (const p of seen)
+    for (const d of directions)
+      if (!g.walls.has(p + d) && !g.blocks.has(p + d)) seen.add(p + d);
+  assert(!seen.has(tile(21, 5)));
+});
+test("hunter commits to a corridor outside its detection radius", () => {
+  const g = game();
+  g.blocks.clear();
+  const e = { kind: "hunter", pos: tile(11, 7), dir: 1 };
+  g.enemies = [e];
+  tick(g, 14);
+  assert.equal(e.next, 1);
+  assert.equal(e.alert, false);
+  g.pos = tile(11, 5);
+  tick(g, 27);
+  assert.equal(e.next, -1);
+  assert.equal(e.alert, true);
 });

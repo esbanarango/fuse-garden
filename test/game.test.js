@@ -144,16 +144,16 @@ test("every plot has passable starts and accessible targets after clearing brick
 });
 test("cleared bricks reveal real upgrades and flames defeat pests", () => {
   const g = game();
-  g.pos = tile(3, 3);
+  g.pos = tile(9, 5);
   plant(g);
   g.pos = tile(1, 1);
-  g.enemies = [{ pos: tile(2, 3), dir: 1 }];
+  g.enemies = [{ pos: tile(8, 5), dir: 1 }];
   g.bombs[0].time = 1;
   step(g);
-  assert.equal(g.items.get(tile(4, 3)), "range");
+  assert.equal(g.items.get(tile(10, 5)), "range");
   assert.equal(g.enemies.length, 0);
   ticks(g, 24);
-  g.pos = tile(4, 3);
+  g.pos = tile(10, 5);
   step(g);
   assert.equal(g.range, 2);
 });

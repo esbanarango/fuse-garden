@@ -81,34 +81,34 @@ try {
     [360, 348, 168, 168, 168, 255],
   );
   await checkGoal("Enemies: 6 · Exit hidden");
-  // Approach the range pickup and catch two roaming enemies.
-  await play("rddbrrddrurbuulr.rr");
+  // Pick up range with timed bombs, then break into the far half.
+  await play("ddrbdrrdrr.buurrrrubdruuuuuulddbuuruuuulbddr");
   await checkGoal("Enemies: 4 · Exit hidden");
-  await play("ddrbruuruulddrr");
-  assert.match(await page.locator("#tools").textContent(), /Remote/);
+  assert.equal(await page.locator("#tools").textContent(), "Range 2 · Bombs 1");
+  await play("uullbruulldd.brrrrdddbduurruubddrrrrlurrurubrruurrrrrrr");
   const radarStart = () =>
     page.locator("canvas").evaluate((c) => {
       const pixels = c.getContext("2d").getImageData(64, 330, 232, 1).data;
       for (let i = 0; i < 232; i++) if (pixels[i * 4] === 69) return i;
       return -1;
     });
-  assert.equal(await radarStart(), 32);
-  await play("dbur");
-  assert.equal(await page.locator("#fire").isEnabled(), true);
-  await play("xrrrrrdburxbrdx");
+  assert.equal(await radarStart(), 112);
+  await play("bulddddrrd");
   await checkGoal("Enemies: 1 · Exit hidden");
-  await play("rubrrrrxbddldx");
+  await play("drrbddrrlld");
   await checkGoal("Exit open!");
-  await play("burruu");
+  await play("buuuuu");
   assert.equal(await radarStart(), 0);
   await checkGoal("Bonus · Invincible · 8 left");
-  await play("b");
+  await page.clock.runFor(20000);
+  await checkGoal("Enemies: 7 · Exit hidden");
+  await play("rrddblluu.....rrddrblluu");
+  assert.match(await page.locator("#tools").textContent(), /Remote/);
+  assert.equal(await page.locator("#fire").isEnabled(), true);
   await page.locator("#fire").tap();
   await page.clock.runFor(400);
   assert.equal(await page.locator("#fire").isEnabled(), false);
   assert.equal(await page.locator("#lives").textContent(), "♥♥♥");
-  await page.clock.runFor(20000);
-  await checkGoal("Enemies: 7 · Exit hidden");
   await page.clock.resume();
   const press = async (key) => {
     await page.keyboard.press(key);

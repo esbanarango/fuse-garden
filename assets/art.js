@@ -139,7 +139,7 @@ export function painter(canvas) {
   function sprite(key, x, y, s = 2) {
     pixels(sprites[key], x, y, s);
   }
-  function actor(kind, x, y, t, s = 2, dir = 0) {
+  function actor(kind, x, y, t, s = 2, dir = 0, alert = false) {
     const beat = { pod: 155, runner: 85, moth: 95, hunter: 180, bug: 135 }[
       kind
     ];
@@ -149,6 +149,11 @@ export function painter(canvas) {
         ? Math.round(2 - 2 * Math.cos(t / 110))
         : 2 * phase;
     const rows = pest(kind, phase, dir);
+    if (alert) {
+      rows[0] = "....kyyk....";
+      rows[1] = "...kywwyk...";
+      rows[2] = "...koyyok...";
+    }
     if (kind === "pod" && bob < 1) {
       rows.splice(2, 1);
       rows[1] = "..ggkkkkgg..";
@@ -293,7 +298,7 @@ export function painter(canvas) {
     for (let x = 0; x < 360; x += 24) brick(x, 240);
     rect(0, 236, 360, 4, "#85ea65");
     for (const x of [5, 34, 300, 331]) sprite("bud", x, 215);
-    pixels(hero(1, [0, 1, 0, 2][Math.floor(t / 120) % 4]), 72, 197, 3);
+    pixels(hero(1, [3, 1, 4, 2][Math.floor(t / 95) % 4]), 72, 197, 3);
     actor("pod", 250, 200, t, 3);
     sprite("bomb", 165, 207, 3);
     spark(190, 207, (Math.floor(t / 110) % 3) + 1, gold);
@@ -383,9 +388,16 @@ export function painter(canvas) {
         rect(x, y, 4, 3, i % 3 ? gray : cream);
       }
     }
-    for (const { pos, age } of g.pops) {
+    for (const { pos, age, kind, dir } of g.pops) {
       const x = (pos % W) * 24 + 12,
         y = Math.floor(pos / W) * 24 + 11;
+      if (age < 9) {
+        const rows = pest(kind, 1, dir);
+        const squashed = rows
+          .filter((_, i) => i % 3 !== 0)
+          .map((row) => (age % 4 < 2 ? row.replace(/[^.k]/g, "w") : row));
+        pixels(squashed, x - 12, y - 5 + age);
+      }
       for (let i = 0; i < 8; i++) {
         const theta = (i * Math.PI) / 4,
           r = 4 + age * 0.85;
@@ -437,6 +449,7 @@ export function painter(canvas) {
         t + e.home * 13,
         2,
         e.next || e.dir,
+        e.alert,
       );
     for (const b of g.bombs) {
       const x = (b.pos % W) * 24,
@@ -463,13 +476,19 @@ export function painter(canvas) {
     const offset = (24 * g.cool) / g.stride;
     const phase = !g.walking
       ? 0
-      : [0, 1, 0, 2][Math.floor(4 * (1 - g.cool / g.stride)) % 4];
+      : [3, 1, 1, 4, 2, 2][Math.floor(6 * (1 - g.cool / g.stride)) % 6];
+    const pose = hero(g.dir, phase);
+    if (!g.walking && g.age % 170 >= 164 && (!g.dir || g.dir === W))
+      pose[6] = "..kffffffk..";
+    // Compress the torso on placement and stretch on the passing step.
+    const crouch = g.planted > 0 && !g.walking;
+    if (crouch) pose.splice(9, 1);
     pixels(
-      hero(g.dir, phase),
+      pose,
       (g.pos % W) * 24 - (g.dir % W) * offset,
       Math.floor(g.pos / W) * 24 -
         2 -
-        (phase ? 2 : 0) -
+        (crouch ? -2 : phase >= 3 ? 2 : 0) -
         Math.trunc(g.dir / W) * offset,
     );
     if (g.shield || g.grace || g.bonus) {

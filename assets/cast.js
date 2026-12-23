@@ -65,9 +65,24 @@ export function hero(dir, phase) {
         ".kookkbbk...",
         "..kk.kook...",
       ],
+      [
+        "..rrrrrrk...",
+        ".kyybbwwk...",
+        "..kybbbwk...",
+        "...kobbbk...",
+        "....kkook...",
+      ],
+      [
+        "rrkrrrrwk...",
+        "..kywbbbk...",
+        "..kwwbbbk...",
+        "...kbbkok...",
+        "...kookk....",
+      ],
     ][phase];
     const head = phase ? side.map((row) => "." + row.slice(0, 11)) : side;
-    if (phase) rows[0] = (phase === 1 ? "rrr" : "krr") + "rrrrwk...";
+    if (phase === 1 || phase === 2)
+      rows[0] = (phase === 1 ? "rrr" : "krr") + "rrrrwk...";
     const frame = [...head, ...rows];
     return dir < 0 ? mirror(frame) : frame;
   }
@@ -84,6 +99,11 @@ export function hero(dir, phase) {
     shirt[2] = ".kww" + shirt[2].slice(4, 8) + "kk..";
   }
   const head = [...(dir === -W ? back : front)];
+  if (phase >= 3) {
+    const passing = [...shirt, "...kbbbk....", "...kookk...."];
+    passing[2] = "..kwbbbbkk..";
+    return [...head, ...(phase === 3 ? passing : mirror(passing))];
+  }
   if (phase) head[4] = phase === 1 ? "oyyyyyyyyyyk" : "kyyyyyyyyyyo";
   return [...head, ...shirt, ...boots[phase]];
 }
@@ -170,6 +190,15 @@ export function pest(kind, phase, dir = 0) {
       rows[6] = mirror([rows[6]])[0];
     }
   }
+  if (kind === "hunter" && Math.abs(dir) === 1) {
+    rows[8] = "kvwwkyyykwvk";
+    if (dir < 0) rows[8] = mirror([rows[8]])[0];
+  }
+  if (kind === "bug" && Math.abs(dir) === 1) {
+    rows[7] = "krkwwkwwkkwk";
+    if (dir < 0) rows[7] = mirror([rows[7]])[0];
+  }
+  if (kind === "runner" && dir < 0) return mirror(pest(kind, phase, 1));
   if (!phase) return rows;
   switch (kind) {
     case "pod":

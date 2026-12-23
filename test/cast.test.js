@@ -26,3 +26,18 @@ test("every pest has a distinct silhouette and animation", () => {
   }
   assert.equal(shapes.size, 5);
 });
+test("each facing has distinct passing and extended poses", () => {
+  for (const dir of directions)
+    assert.equal(
+      new Set([0, 1, 2, 3, 4].map((i) => check(hero(dir, i), 13))).size,
+      5,
+    );
+});
+test("ground enemies face into their horizontal turns", () => {
+  for (const kind of ["hunter", "bug", "runner", "pod"])
+    for (const phase of [0, 1])
+      assert.notEqual(
+        check(pest(kind, phase, -1), 12),
+        check(pest(kind, phase, 1), 12),
+      );
+});
