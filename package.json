@@ -1,0 +1,14 @@
+{
+  "name": "fuse-garden",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild assets/app.js --bundle --minify --outfile=priv/static/game.js",
+    "test": "node --test --experimental-test-coverage test/game.test.js",
+    "browser": "node test/browser.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,35 @@
+name: Garden checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '27.3.4'
+          elixir-version: '1.18.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get --check-locked
+          npm ci --ignore-scripts
+          npm run build
+          mix test
+          npm test
+      - run: |
+          npx playwright install --with-deps chromium
+          mix compile --warnings-as-errors
+          mix phx.server &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000/ >/dev/null
+          npm run browser

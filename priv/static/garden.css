@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fff5d9;
+  background-image: radial-gradient(#dfcfa7 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #232140;
+  font:
+    bold 16px ui-monospace,
+    monospace;
+}
+main {
+  width: min(94vw, 760px, calc(125vh - 230px));
+  min-width: min(94vw, 400px);
+  margin: 3vh auto;
+}
+header,
+footer,
+nav,
+.hud,
+aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  margin: 0 0 14px;
+}
+strong {
+  font-size: clamp(19px, 3vw, 28px);
+  letter-spacing: -1px;
+}
+i {
+  font-style: normal;
+  color: #ef553f;
+  font-size: 1.3em;
+  vertical-align: middle;
+}
+button,
+kbd {
+  font: inherit;
+  color: inherit;
+  background: #fff9e9;
+  border: 2px solid;
+  border-radius: 6px;
+  padding: 6px 10px;
+  box-shadow: 0 2px #232140;
+}
+button {
+  cursor: pointer;
+  touch-action: none;
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+section {
+  padding: 0 10px;
+  background: #24223f;
+  border-radius: 16px;
+  color: #fff5d9;
+  box-shadow:
+    0 6px #131328,
+    0 13px 0 #42243923;
+}
+.hud,
+footer {
+  padding: 14px 6px;
+  font-size: clamp(11px, 1.9vw, 16px);
+}
+.hud {
+  text-transform: uppercase;
+  color: #a8aecb;
+}
+b {
+  color: #fff3b2;
+}
+#lives {
+  color: #ff776e;
+  letter-spacing: 3px;
+}
+article {
+  position: relative;
+}
+canvas {
+  image-rendering: pixelated;
+  width: 100%;
+  display: block;
+}
+#start {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  translate: -50% 0;
+  background: #ffcf4c;
+  color: #24223f;
+  border: 3px solid;
+  box-shadow: 0 4px #24223f;
+  padding: 2% 5%;
+  white-space: nowrap;
+  text-transform: uppercase;
+  font-size: clamp(15px, 2.5vw, 20px);
+}
+footer {
+  color: #9ce9be;
+  font-size: clamp(11px, 1.6vw, 15px);
+}
+nav {
+  margin-top: 30px;
+  font-size: clamp(12px, 1.8vw, 16px);
+}
+nav button {
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+}
+kbd {
+  padding: 4px 6px;
+}
+aside {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  aside {
+    display: flex;
+    margin-top: 28px;
+  }
+  aside button {
+    font-size: 20px;
+    padding: 14px 4%;
+  }
+  #bomb {
+    background: #ff977b;
+  }
+  nav span {
+    display: none;
+  }
+  nav {
+    justify-content: space-around;
+  }
+  section {
+    padding: 0 5px;
+  }
+  #tools {
+    max-width: 32%;
+  }
+  #sound {
+    font-size: 12px;
+  }
+}
