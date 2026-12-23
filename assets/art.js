@@ -1,21 +1,21 @@
-const ink = "#24223f",
-  cream = "#fff8cf",
-  gold = "#ffd352",
-  coral = "#ff634f";
+const ink = "#080820",
+  cream = "#fffce5",
+  gold = "#ffce31",
+  coral = "#ff5038";
 const sprites = {
   gardener: [
     "......ggg..",
     "..gg.ggg...",
-    "...ggg.....",
-    "...ooo.....",
-    "..oyyyyoo..",
-    ".oyyyyyyyo.",
+    "...ogoo....",
+    "..oyyyyo...",
+    ".oyyyyyyo..",
     "ooooooooooo",
-    "..kkkkkkk..",
-    "..kwkkkwk..",
-    "...kkkkk...",
-    "..wbbbbbw..",
-    "...kk.kk...",
+    ".kwwwwwwwk.",
+    ".kwkkwkkwk.",
+    "..kwwwwwk..",
+    ".wbbbybbbw.",
+    "..kbbbbbk..",
+    "..kkk.kkk..",
   ],
   bud: [
     ".....w.....",
@@ -75,6 +75,17 @@ const sprites = {
     "....www....",
   ],
 };
+const logo = {
+  F: [31, 31, 24, 30, 24, 24, 24],
+  U: [27, 27, 27, 27, 27, 31, 14],
+  S: [15, 31, 24, 14, 3, 31, 30],
+  E: [31, 31, 24, 30, 24, 31, 31],
+  G: [15, 31, 24, 27, 27, 31, 15],
+  A: [14, 31, 27, 31, 31, 27, 27],
+  R: [30, 31, 27, 30, 28, 30, 27],
+  D: [30, 31, 27, 27, 27, 31, 30],
+  N: [17, 25, 29, 31, 23, 19, 17],
+};
 const font = {
   F: "f888e888",
   U: "99999996",
@@ -100,7 +111,7 @@ export function painter(canvas) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   }
-  function sprite(key, x, y, s = 2, alt = false) {
+  function sprite(key, x, y, s = 2, alt = false, stride = 0) {
     const colors = {
       k: ink,
       y: gold,
@@ -108,12 +119,15 @@ export function painter(canvas) {
       r: alt ? "#b57bea" : coral,
       o: "#e48030",
       b: "#548ffb",
-      g: "#238357",
+      g: "#53de59",
       p: "#fe86ae",
     };
     sprites[key].forEach((row, j) =>
       [...row].forEach((v, i) => {
-        if (v !== ".") rect(x + i * s, y + j * s, s, s, colors[v]);
+        if (v === ".") return;
+        const foot = j === sprites[key].length - 1 && stride;
+        const dx = foot ? (i < 5 ? -1 : 1) * stride : 0;
+        rect(x + (i + dx) * s, y + j * s, s, s, colors[v]);
       }),
     );
   }
@@ -138,61 +152,155 @@ export function painter(canvas) {
       );
     }
   }
-  function title(t) {
-    rect(0, 0, 360, 264, "#79d9ed");
-    for (let i = 0; i < 7; i++) {
-      const x = ((i * 61 + t / 85) % 420) - 40,
-        y = (i % 3) * 23 + 16;
-      rect(x, y, 38, 6, cream);
-      rect(x + 7, y - 6, 20, 6, cream);
-      rect(x + 13, y - 10, 10, 4, cream);
+  function lettering(text, top, scale, colors) {
+    const left = 180 - ((text.length * 6 - 1) * scale) / 2;
+    for (const [dy, pad, tint] of [
+      [6, 3, ink],
+      [3, 2, "#a62a38"],
+      [0, 2, ink],
+      [0, 0, null],
+    ]) {
+      for (const [i, ch] of [...text].entries())
+        logo[ch].forEach((row, j) => {
+          for (let k = 0; k < 5; k++)
+            if (row & (16 >> k)) {
+              const x = left + (6 * i + k) * scale,
+                y = top + j * scale + dy;
+              rect(
+                x - pad,
+                y - pad,
+                scale + pad * 2,
+                scale + pad * 2,
+                tint || colors[j],
+              );
+              if (!tint && !(logo[ch][j - 1] & (16 >> k)))
+                rect(x, y, scale, 2, cream);
+            }
+        });
     }
-    for (let layer = 0; layer < 2; layer++)
-      for (let x = 0; x < 360; x += 4) {
-        const y =
-          4 *
-          Math.round(
-            36 +
-              layer * 7 +
-              6 * Math.sin(x / 32 + layer * 3) +
-              3 * Math.cos(x / 17),
-          );
-        rect(x, y, 4, 264 - y, layer ? "#4caf83" : "#65c4aa");
+  }
+  function spark(x, y, size, color) {
+    rect(x - size, y, size * 2 + 2, 2, color);
+    rect(x, y - size, 2, size * 2 + 2, color);
+  }
+  function brick(x, y) {
+    rect(x, y, 24, 24, "#481c34");
+    for (let j = 0; j < 3; j++) {
+      const top = y + j * 8;
+      rect(x, top, 23, 7, "#cb4726");
+      rect(x, top, 23, 2, "#ff9961");
+      rect(x, top + 6, 23, 1, "#892930");
+      const cut = x + (j % 2 ? 5 : 16);
+      rect(cut, top, 2, 7, "#531931");
+      rect(cut + 2, top, 1, 5, "#ff9961");
+    }
+  }
+  function title(t) {
+    rect(0, 0, 360, 264, ink);
+    for (let i = 0; i < 56; i++) {
+      const x = (i * 137 + 13) % 360,
+        y = (i * i * 31 + 7 * i + 11) % 200;
+      const bright = (Math.floor(t / 260) + i) % 7 === 0;
+      spark(x, y, bright ? 2 : 0, bright ? cream : "#515ca8");
+    }
+    for (let j = 0; j < 4; j++)
+      rect(
+        0,
+        151 + j * 19,
+        360,
+        19,
+        ["#101344", "#182668", "#3441a3", "#5764c0"][j],
+      );
+    for (let x = 0; x < 360; x += 4) {
+      const y =
+        4 * Math.round(48 + 5 * Math.sin(x / 28) + 3 * Math.cos(x / 12));
+      rect(x, y, 4, 240 - y, "#23307a");
+      const bush =
+        4 * Math.round(54 + 2 * Math.sin(x / 9) + 2 * Math.sin(x / 20));
+      rect(x, bush, 4, 240 - bush, "#005449");
+      rect(x, bush, 4, 4, "#2dab51");
+    }
+    lettering("FUSE", 17, 9, [
+      cream,
+      "#ffe477",
+      gold,
+      "#ffa121",
+      "#ff7628",
+      coral,
+      "#ec3038",
+    ]);
+    lettering("GARDEN", 95, 7, [
+      cream,
+      cream,
+      "#d9faff",
+      "#99ebff",
+      "#55caff",
+      "#4394ff",
+      "#4570ed",
+    ]);
+    for (const x of [34, 324])
+      spark(x, 58, Math.floor(t / 220) % 2 ? 4 : 6, gold);
+    for (let x = 0; x < 360; x += 24) brick(x, 240);
+    rect(0, 236, 360, 4, "#85ea65");
+    for (const x of [5, 34, 300, 331]) sprite("bud", x, 215);
+    sprite("gardener", 71, 188, 4, false, Math.floor(t / 145) % 2);
+    sprite("bug", 250, 206 + Math.round(Math.sin(t / 135)) * 2, 3);
+    sprite("bomb", 165, 207, 3);
+    spark(190, 207, (Math.floor(t / 110) % 3) + 1, gold);
+  }
+  function stone(x, y) {
+    rect(x, y, 24, 24, ink);
+    rect(x, y, 22, 22, "#56608a");
+    rect(x, y, 20, 19, "#e2edff");
+    rect(x + 3, y + 3, 17, 16, "#939fc5");
+    rect(x + 6, y + 6, 11, 10, "#bfc7e4");
+    rect(x + 7, y + 7, 5, 2, "#e2edff");
+  }
+  function flame(g, p, n) {
+    const x = (p % 15) * 24,
+      y = Math.floor(p / 15) * 24;
+    const size = Math.min(10, n + 2, 21 - n);
+    for (const [r, color] of [
+      [size, coral],
+      [size - 2, gold],
+      [size - 4, cream],
+    ]) {
+      if (r < 1) continue;
+      rect(x + 12 - r, y + 12 - r, 2 * r, 2 * r, color);
+      for (const d of [-15, -1, 1, 15]) {
+        if (!g.fire.has(p + d)) continue;
+        const h = d % 15 !== 0;
+        rect(
+          x + 12 + (h ? (d < 0 ? -12 : 0) : -r),
+          y + 12 + (h ? -r : d < 0 ? -12 : 0),
+          h ? 12 : 2 * r,
+          h ? 2 * r : 12,
+          color,
+        );
       }
-    rect(0, 217, 360, 47, "#27634c");
-    rect(0, 217, 360, 7, "#b8e868");
-    for (let i = 0; i < 36; i++)
-      rect(i * 10, 226 + (i % 4) * 7, 6, 3, "#398760");
-    for (const x of [9, 39, 294, 327]) sprite("bud", x, 197);
-    sprite("gardener", 72, 169 + Math.round(Math.sin(t / 200)) * 2, 4);
-    sprite("bomb", 254, 184, 3);
-    word("FUSE", 20, 8, gold);
-    word("GARDEN", 99, 7, cream);
+    }
+    for (let i = 0; i < 4; i++)
+      rect(x + ((n * 3 + i * 13) % 23), y + ((n * 5 + i * 7) % 23), 2, 2, gold);
   }
   function board(g, t) {
     for (let p = 0; p < 165; p++) {
       const x = (p % 15) * 24,
         y = Math.floor(p / 15) * 24;
-      rect(x, y, 24, 24, p % 2 ? "#83be64" : "#8bc969");
-      rect(x + 4, y + 6, 3, 2, "#71af59");
-      rect(x + 7, y + 4, 2, 3, "#71af59");
-      if (g.walls.has(p)) {
-        rect(x, y, 24, 24, "#28564e");
-        rect(x + 1, y, 22, 19, "#317461");
-        rect(x + 2, y, 20, 15, "#459260");
-        rect(x + 4, y + 2, 8, 3, "#70b75a");
-        rect(x + 12, y + 7, 6, 3, "#5caa64");
-      } else if (g.blocks.has(p)) {
-        rect(x + 1, y + 1, 22, 23, "#673c39");
-        rect(x + 2, y + 1, 20, 19, "#bd6742");
-        for (let i = 0; i < 3; i++) {
-          rect(x + 3, y + 2 + i * 6, 18, 4, "#ed9956");
-          rect(x + 4, y + 2 + i * 6, 12, 1, "#ffd481");
+      rect(x, y, 24, 24, "#30ad4e");
+      if (g.walls.has(p)) stone(x, y);
+      else if (g.blocks.has(p)) brick(x, y);
+      else {
+        if (g.walls.has(p - 15) || g.blocks.has(p - 15))
+          rect(x, y, 24, 3, "#13814a");
+        if (p % 3 === 0) {
+          rect(x + 4, y + 9, 2, 3, "#169445");
+          rect(x + 7, y + 7, 2, 4, "#169445");
         }
       }
       if (p === g.exit) {
         sprite("gate", x + 1, y + 2);
         if (g.flowers.size) rect(x + 4, y + 12, 15, 4, coral);
+        else spark(x + 11, y + 11, 2 + (Math.floor(t / 170) % 3), cream);
       }
       if (g.flowers.has(p))
         sprite("bud", x + 1, y + 2 + Math.round(Math.sin(t / 220)));
@@ -214,16 +322,20 @@ export function painter(canvas) {
         Math.floor(e.pos / 15) * 24 + 3 + Math.round(Math.sin(t / 120)),
         2,
         e.hunt,
+        Math.floor(t / 160) % 2 ? -1 : 0,
       );
-    for (const b of g.bombs)
-      sprite("bomb", (b.pos % 15) * 24 + 1, Math.floor(b.pos / 15) * 24 + 2);
-    for (const [p, n] of g.fire) {
-      const x = (p % 15) * 24,
-        y = Math.floor(p / 15) * 24;
-      rect(x, y, 24, 24, coral);
-      rect(x + 2, y + 2, 20, 20, gold);
-      rect(x + 12 - n / 2, y + 12 - n / 2, n, n, cream);
+    for (const b of g.bombs) {
+      const x = (b.pos % 15) * 24,
+        y = Math.floor(b.pos / 15) * 24;
+      sprite("bomb", x + 1, y + 2);
+      spark(
+        x + 17,
+        y + 3,
+        1 + (Math.floor(b.time / (b.time < 30 ? 2 : 5)) % 3),
+        b.time < 30 ? coral : gold,
+      );
     }
+    for (const [p, n] of g.fire) flame(g, p, n);
     const offset = (24 * g.cool) / 7;
     sprite(
       "gardener",
@@ -231,6 +343,9 @@ export function painter(canvas) {
       Math.floor(g.pos / 15) * 24 -
         (g.cool % 3) -
         Math.trunc((g.dir || 0) / 15) * offset,
+      2,
+      false,
+      g.cool > 3 ? 1 : 0,
     );
     if (g.status !== "Play") {
       rect(0, 0, 360, 264, "#191936b8");

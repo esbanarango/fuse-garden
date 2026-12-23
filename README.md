@@ -51,3 +51,9 @@ See [STACK.md](STACK.md) for architecture, dependency pins and ECC. The [NES ins
 Run `npm run pages` after installing dependencies. Phoenix renders the same game shell at build time without session data. The output in `_site/fuse-garden/` runs independently of the Phoenix server. To test the project URL locally, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory _site`, then run `STATIC_SITE=1 GAME_URL=http://127.0.0.1:4173/fuse-garden/ npm run browser` in another terminal.
 
 The deployment branch is `gh-pages`. Select **Settings → Pages → Deploy from a branch → gh-pages → / (root)** and save. For updates, copy only index.html, garden.css, game.js and .nojekyll from the tested export to the root of a gh-pages worktree, commit and push. CI checks both versions without writing to the deployment branch.
+
+## Picture and sound
+
+The night garden title, tile patterns, pixel lettering, character frames and blast animation are drawn from code. The music starts with play. Listen for a faster variation when the last bud opens. M or the sound button mutes both music and effects.
+
+Reference research included [NESdev's APU basics](https://www.nesdev.org/wiki/APU_basics), [the 1985 soundtrack cue listing](https://www.youtube.com/watch?v=yUkdlD4E5Hk) and [the NES gameplay description](https://www.gamesdatabase.org/game/nintendo-nes/bomberman.aspx). Fuse Garden uses original compositions and synthesized cues, with no imported recordings or sprite sheets.

@@ -1,6 +1,8 @@
 import { game, move, plant, step } from "./game.js";
 import { painter } from "./art.js";
 
+import { soundChip } from "./music.js";
+
 export function mount(root) {
   const $ = (id) => root.querySelector("#" + id);
   const draw = painter(root.querySelector("canvas"));
@@ -10,30 +12,16 @@ export function mount(root) {
   let g = game(),
     held = 0,
     muted = false,
-    audio,
+    audio = soundChip(),
     frame,
     prev = performance.now(),
     lag = 0;
   g.status = "Title";
-  function tone(freq, end, duration = 0.13) {
-    if (!audio || muted) return;
-    const voice = audio.createOscillator(),
-      gain = audio.createGain(),
-      t = audio.currentTime;
-    voice.type = "square";
-    voice.frequency.value = freq;
-    voice.frequency.exponentialRampToValueAtTime(end, t + duration);
-    gain.gain.value = 0.045;
-    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-    voice.connect(gain).connect(audio.destination);
-    voice.start();
-    voice.stop(t + duration);
-  }
   function action(key) {
-    if (window.AudioContext && !audio) audio = new AudioContext();
+    audio.unlock();
     if (key === "m") {
       muted = !muted;
-      tone(450, 900);
+      audio.mute(muted);
       return;
     }
     if (key === "r") {
@@ -53,14 +41,14 @@ export function mount(root) {
     ) {
       if (g.status === "Paused") g.status = "Play";
       else g = game();
-      tone(320, 960, 0.25);
+      audio.cue("start");
       return;
     }
     if (g.status !== "Play") return;
     if (key === " ") {
       const n = g.bombs.length;
       plant(g);
-      if (g.bombs.length > n) tone(580, 210);
+      if (g.bombs.length > n) audio.cue("plant");
     }
     if (typeof key === "number") {
       held = key;
@@ -95,6 +83,7 @@ export function mount(root) {
   on(window, "blur", () => {
     held = 0;
     if (g.status === "Play") g.status = "Paused";
+    audio.music(null);
   });
   for (const btn of root.querySelectorAll("[data-d]")) {
     on(btn, "pointerdown", (e) => {
@@ -114,17 +103,22 @@ export function mount(root) {
   }))
     on($(id), "click", () => action(key));
   function tick() {
-    const { level, lives, score } = g,
+    const { level, lives, score, status } = g,
+      buds = g.flowers.size,
       n = g.bombs.length;
     step(g, held);
     if (g.lives !== lives) {
       held = 0;
-      tone(330, 48, 0.5);
+      audio.cue(g.lives ? "death" : "over");
     } else if (g.level !== level) {
       held = 0;
-      tone(330, 1320, 0.5);
-    } else if (g.bombs.length < n) tone(145, 30, 0.25);
-    else if (g.score > score) tone(450, 870);
+      audio.cue("clear");
+    } else if (status !== g.status && g.status === "In bloom") audio.cue("win");
+    else {
+      if (g.bombs.length < n) audio.cue("blast");
+      if (buds > g.flowers.size) audio.cue("bloom");
+      else if (g.score > score && g.bombs.length === n) audio.cue("item");
+    }
   }
   function show(id, value) {
     if ($(id).textContent !== String(value)) $(id).textContent = value;
@@ -136,6 +130,9 @@ export function mount(root) {
       tick();
       lag -= 20;
     }
+    audio.music(
+      g.status === "Play" ? (g.flowers.size ? "music" : "gate") : null,
+    );
     draw(g, t);
     show("level", String(g.level).padStart(2, "0"));
     show("score", String(g.score).padStart(6, "0"));
@@ -171,6 +168,6 @@ export function mount(root) {
   return () => {
     events.abort();
     cancelAnimationFrame(frame);
-    audio?.close();
+    audio.close();
   };
 }

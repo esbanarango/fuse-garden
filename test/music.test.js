@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { render, rate } from "../assets/music.js";
+
+test("music and cues have headroom, changing samples and silent endpoints", () => {
+  for (const name of [
+    "music",
+    "gate",
+    "start",
+    "plant",
+    "blast",
+    "bloom",
+    "death",
+    "clear",
+    "win",
+    "over",
+    "item",
+  ]) {
+    const data = render(name);
+    assert(data.length >= rate * (name === "music" ? 12 : 0.05));
+    assert(data.every((x) => Math.abs(x) < 1));
+    assert(data.some((x) => x > 0.05));
+    assert(data.some((x) => x < -0.05));
+    assert(Math.abs(data[0]) + Math.abs(data.at(-1)) < 0.01);
+  }
+});

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "esbuild assets/app.js --bundle --minify --outfile=priv/static/game.js",
     "pages": "mix run --no-start scripts/export.exs && esbuild assets/pages.js --bundle --minify --outfile=_site/fuse-garden/game.js",
-    "test": "node --test --experimental-test-coverage test/game.test.js",
+    "test": "node --test --experimental-test-coverage test/*.test.js",
     "browser": "node test/browser.js"
   },
   "devDependencies": {

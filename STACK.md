@@ -5,7 +5,7 @@
 - Erlang/OTP 27.3.4 runs Elixir 1.18.4. Mix manages builds, the application supervisor and ExUnit. Hex supplies packages, Rebar3 builds Erlang dependencies. Cloud checks used Hex 2.8.0 and Rebar3 3.22.0.
 - Phoenix 1.8.19 provides the endpoint, router, CSRF protection, secure response headers and signed session plumbing in lib/garden.ex. Bandit 1.16.0 serves HTTP and WebSockets. Jason 1.4.5 encodes JSON.
 - Phoenix LiveView 1.2.18 renders the shell and owns the hook lifecycle. Phoenix HTML 4.4.0 supplies safe HTML rendering. The two browser modules are bundled directly from the matching Mix dependencies. LiveView adds a socket and requires connectivity on mount. It leaves the game subtree to the hook after rendering.
-- assets/game.js simulates 50 steps per second with deterministic level seeds. assets/arcade.js samples keyboard and pointer input, schedules frames, updates HUD text and plays Web Audio square waves. assets/art.js renders original 360 × 264 Canvas 2D pixel graphics. Browser-local simulation keeps input independent of server latency. A refresh loses all progress and scores are untrusted. No database, accounts, analytics, remote fonts, React or game engine.
+- assets/game.js simulates 50 steps per second with deterministic level seeds. assets/arcade.js samples keyboard and pointer input, schedules frames, updates HUD text and controls Web Audio playback. assets/art.js renders original 360 × 264 Canvas 2D pixel graphics. Browser-local simulation keeps input independent of server latency. A refresh loses all progress and scores are untrusted. No database, accounts, analytics, remote fonts, React or game engine.
 - Production configuration requires SECRET_KEY_BASE. Development and tests use fresh random keys on startup. Signing salts are public identifiers. Never commit keys. Origin checks cover local connections and, when configured, the specified preview host. This private development build has no public deployment, ingress rate limiter or persistent store.
 
 ## Tooling
@@ -23,3 +23,7 @@ The first simulation and route tests preceded their implementations. A later rea
 ## Free static hosting
 
 The Pages build uses Mix to render the Phoenix templates without a request, CSRF token or signed session. esbuild bundles assets/pages.js, which starts the shared assets/arcade.js directly. The LiveView entry in assets/app.js mounts the same module through its hook. No web server runtime is needed on Pages. Python 3's standard HTTP server is used only in the static browser test. The test also checks for failed resources and unexpected WebSocket connections.
+
+## Sound
+
+assets/music.js synthesizes a 24 kHz mono score with two pulse parts, a stepped triangle bass and noise percussion. The game caches short effects and two looping buffers in Web Audio after user interaction. No audio library or external files are required. This is a stylized synthesizer, not hardware emulation. The browser test measures signal at the master output and checks loop changes, mute and pause. The Node tests also check sample bounds.
