@@ -12,3 +12,16 @@ defmodule Garden.HomeTest do
     assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
   end
 end
+
+defmodule Garden.ExportTest do
+  use ExUnit.Case
+
+  test "static shell works on a project subpath without session data" do
+    html = Garden.Page.static_html()
+    assert html =~ ~s(id="garden")
+    assert html =~ ~s(src="./game.js")
+    assert html =~ ~s(href="./garden.css")
+    refute html =~ "csrf-token"
+    refute html =~ "data-phx-session"
+  end
+end

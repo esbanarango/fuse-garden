@@ -33,3 +33,11 @@ jobs:
           trap 'kill "$server"' EXIT
           curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000/ >/dev/null
           npm run browser
+      - name: Play the exported site under the repository path
+        run: |
+          npm run pages
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory _site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/fuse-garden/ >/dev/null
+          STATIC_SITE=1 GAME_URL=http://127.0.0.1:4173/fuse-garden/ npm run browser

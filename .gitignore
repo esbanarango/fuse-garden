@@ -4,3 +4,4 @@
 /priv/static/game.js
 .env*
 erl_crash.dump
+/_site/

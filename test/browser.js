@@ -5,7 +5,12 @@ try {
   const page = await browser.newPage({ hasTouch: true });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("http://localhost:3000/");
+  const sockets = [];
+  page.on("websocket", (socket) => sockets.push(socket.url()));
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  await page.goto(process.env.GAME_URL || "http://localhost:3000/");
   const expectText = (id, value) =>
     page.waitForFunction(
       ([id, v]) => document.getElementById(id)?.textContent === v,
@@ -41,6 +46,7 @@ try {
   await page.locator("#start").tap();
   await page.locator("#bomb").click();
   await expectText("lives", "♥♥");
+  if (process.env.STATIC_SITE) assert.deepEqual(sockets, []);
   assert.deepEqual(errors, []);
   console.log("Browser passed");
 } finally {

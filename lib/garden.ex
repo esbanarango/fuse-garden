@@ -15,18 +15,26 @@ end
 defmodule Garden.Page do
   use Phoenix.Component
 
+  def static_html do
+    root(%{static: true, inner_content: Garden.Arcade.render(%{})})
+    |> Phoenix.HTML.Safe.to_iodata()
+    |> IO.iodata_to_binary()
+  end
+
   def root(assigns) do
+    assigns = Map.put_new(assigns, :static, false)
+
     ~H"""
     <!doctype html>
     <html lang="en">
     <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
-    <meta name="csrf-token" content={Plug.CSRFProtection.get_csrf_token()}/>
+    <meta :if={!@static} name="csrf-token" content={Plug.CSRFProtection.get_csrf_token()}/>
     <title>Fuse Garden</title>
     <link rel="icon" href="data:,"/>
-    <link rel="stylesheet" href="/garden.css"/>
-    <script defer src="/game.js"></script>
+    <link rel="stylesheet" href="./garden.css"/>
+    <script defer src="./game.js"></script>
     </head>
     <body>{@inner_content}</body>
     </html>

@@ -45,3 +45,9 @@ The last command needs the server running on port 3000. With system Chromium, sk
 ## Design and provenance
 
 See [STACK.md](STACK.md) for architecture, dependency pins and ECC. The [NES instruction manual transcription](https://www.world-of-nintendo.com/manuals/nes/bomberman.shtml) and [Classic NES Series manual](https://www.videogamemanual.com/gba/Classic%20NES%20Series%20-%20Bomberman%20%28USA%29.pdf#page=10) informed the general arcade conventions of limited simultaneous bombs and directional fire. The garden objective, map generator, sprites, title lettering and synthesized sounds were created for this project. No game ROM, third-party game art or recorded music is included. Independent project with no publisher affiliation.
+
+## GitHub Pages
+
+Run `npm run pages` after installing dependencies. Phoenix renders the same game shell at build time without session data. The output in `_site/fuse-garden/` runs independently of the Phoenix server. To test the project URL locally, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory _site`, then run `STATIC_SITE=1 GAME_URL=http://127.0.0.1:4173/fuse-garden/ npm run browser` in another terminal.
+
+The deployment branch is `gh-pages`. Select **Settings → Pages → Deploy from a branch → gh-pages → / (root)** and save. For updates, copy only index.html, garden.css, game.js and .nojekyll from the tested export to the root of a gh-pages worktree, commit and push. CI checks both versions without writing to the deployment branch.
